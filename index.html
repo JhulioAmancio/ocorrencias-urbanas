@@ -399,55 +399,53 @@ textarea { resize: vertical; }
 
 :root, :root[data-theme=dark] { color-scheme: light; }
 [hidden] { display: none !important; }
-body:not(.papel-func) .so-func, body.papel-func .so-cid { display: none !important; }
-body.anon .so-logado, body:not(.anon) .so-anon { display: none !important; }
+.tabela tbody tr { cursor: pointer; }
+.mapa { background: #e2e8f0 repeating-linear-gradient(45deg, #e2e8f0 0 12px, #eef2f6 12px 24px); display: grid; place-items: center; color: var(--texto-suave); font-size: 13px; text-align: center; padding: 10px; }
 .demo {
-    position: fixed; right: 16px; bottom: 16px; z-index: 50;
+    position: fixed; right: 16px; bottom: 16px; z-index: 50; max-height: calc(100vh - 32px); overflow: auto;
     background: var(--branco); border: 1px solid var(--borda); border-radius: 12px;
-    box-shadow: 0 8px 30px rgba(15,23,42,.18); font-size: 13px; width: 250px;
+    box-shadow: 0 8px 30px rgba(15,23,42,.18); font-size: 13px; width: 260px;
 }
-.demo summary { cursor: pointer; padding: 10px 14px; font-weight: 600; list-style: none; }
+.demo:not([open]) { width: auto; border-radius: 999px; }
+.demo summary { cursor: pointer; padding: 10px 16px; font-weight: 600; list-style: none; }
 .demo summary::-webkit-details-marker { display: none; }
-.demo summary::after { content: "+"; float: right; color: var(--texto-suave); }
-.demo[open] summary::after { content: "–"; }
+.demo[open] summary::after { content: "–"; float: right; color: var(--texto-suave); }
 .demo-corpo { padding: 0 14px 14px; }
 .demo-corpo p { margin: 0 0 8px; color: var(--texto-suave); }
+.demo-corpo h3 { font-size: 12px; margin: 12px 0 6px; color: var(--texto-suave); }
 .demo-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.demo-botoes a, .demo-botoes button {
-    display: block; text-align: center; padding: 7px 6px; border: 1px solid var(--borda); border-radius: 7px;
+.demo-botoes button {
+    padding: 8px 6px; border: 1px solid var(--borda); border-radius: 7px;
     background: #f8fafc; color: var(--texto); font: inherit; cursor: pointer;
 }
-.demo-botoes a:hover, .demo-botoes button:hover { background: var(--azul-claro); text-decoration: none; }
+.demo-botoes button:hover { background: var(--azul-claro); }
 .demo-botoes .largo { grid-column: 1 / -1; }
-.mapa { background: #e2e8f0 repeating-linear-gradient(45deg, #e2e8f0 0 12px, #eef2f6 12px 24px); display: grid; place-items: center; color: var(--texto-suave); font-size: 13px; }
+@media (max-width: 600px) { .demo { right: 10px; bottom: 10px; left: 10px; width: auto; } .demo:not([open]) { left: auto; } }
 </style>
 </head>
-<body class="anon">
+<body>
 
 <header class="topo">
     <div class="container topo-conteudo">
         <a href="#lista" class="logo">
-            <span class="logo-icone">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
-            </span>
+            <span class="logo-icone"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span>
             Ocorrências Urbanas
         </a>
-        <nav class="menu so-logado">
+        <nav class="menu" id="menu-logado" hidden>
             <a href="#lista">Ocorrências</a>
-            <a href="#nova" class="so-cid">Nova ocorrência</a>
-            <span class="usuario">
-                <span class="avatar" id="avatar">C</span>
-                <span class="usuario-nome" id="nome-usuario">Cidadão Teste</span>
-            </span>
+            <a href="#nova" id="menu-nova">Nova ocorrência</a>
+            <span class="usuario"><span class="avatar" id="avatar">C</span><span class="usuario-nome" id="nome-usuario"></span></span>
             <a href="#sair" class="sair">Sair</a>
         </nav>
-        <nav class="menu so-anon">
+        <nav class="menu" id="menu-anon">
             <a href="#login">Entrar</a>
             <a href="#cadastro" class="botao botao-claro">Criar conta</a>
         </nav>
     </div>
 </header>
-<main data-tela="login" hidden class="container auth">
+
+<!-- LOGIN -->
+<main class="container auth" data-tela="login" hidden>
     <section class="auth-info">
         <h1>Ajude a cuidar da sua cidade</h1>
         <p>Registre buracos, falta de iluminação, alagamentos e outros problemas do seu bairro e acompanhe tudo até a solução.</p>
@@ -457,31 +455,24 @@ body.anon .so-logado, body:not(.anon) .so-anon { display: none !important; }
             <li><span class="numero">3</span><div><strong>Resolvido</strong><span>O setor responsável da prefeitura cuida do atendimento.</span></div></li>
         </ul>
     </section>
-
     <section class="caixa auth-cartao">
         <h2>Entrar</h2>
         <p class="subtitulo">Acesse sua conta para continuar.</p>
-        
-
-        <form data-acao="login">
-            <label for="email">E-mail</label>
-            <input type="email" id="email" name="email" placeholder="voce@email.com" required>
-
-            <label for="senha">Senha</label>
-            <input type="password" id="senha" name="senha" placeholder="Sua senha" required>
-
+        <div class="msgs"></div>
+        <form id="form-login" novalidate>
+            <label for="login-email">E-mail</label>
+            <input type="email" id="login-email" placeholder="voce@email.com">
+            <label for="login-senha">Senha</label>
+            <input type="password" id="login-senha" placeholder="Sua senha">
             <button type="submit" class="botao botao-bloco">Entrar</button>
         </form>
-
         <p class="auth-rodape">Não tem conta? <a href="#cadastro">Cadastre-se</a></p>
-
-        <div class="contas-teste">
-            Contas de teste (senha <strong>123456</strong>):<br>
-            cidadao@teste.com · funcionario@teste.com
-        </div>
+        <div class="contas-teste">Contas de teste (senha <strong>123456</strong>):<br>cidadao@teste.com · funcionario@teste.com</div>
     </section>
 </main>
-<main data-tela="cadastro" hidden class="container auth">
+
+<!-- CADASTRO -->
+<main class="container auth" data-tela="cadastro" hidden>
     <section class="auth-info">
         <h1>Crie sua conta</h1>
         <p>Com uma conta você registra ocorrências, confirma problemas já relatados por outros moradores e acompanha o andamento de cada uma.</p>
@@ -490,156 +481,75 @@ body.anon .so-logado, body:not(.anon) .so-anon { display: none !important; }
             <li><span class="numero">2</span><div><strong>Seguro</strong><span>Sua senha é guardada criptografada.</span></div></li>
         </ul>
     </section>
-
     <section class="caixa auth-cartao">
         <h2>Criar conta</h2>
         <p class="subtitulo">Preencha os dados abaixo.</p>
-
-        <form data-acao="cadastro" novalidate>
-            <label for="nome">Nome</label>
-            <input type="text" id="nome" placeholder="Seu nome completo">
-            <span class="msg-erro"></span>
-
-            <label for="email">E-mail</label>
-            <input type="email" id="email" placeholder="voce@email.com">
-            <span class="msg-erro"></span>
-
+        <form id="form-cadastro" novalidate>
+            <label for="cad-nome">Nome</label>
+            <input type="text" id="cad-nome" placeholder="Seu nome completo">
+            <label for="cad-email">E-mail</label>
+            <input type="email" id="cad-email" placeholder="voce@email.com">
             <div class="linha">
-                <div>
-                    <label for="senha">Senha</label>
-                    <input type="password" id="senha">
-                    <span class="msg-erro"></span>
-                </div>
-                <div>
-                    <label for="confirmacaoSenha">Confirmar senha</label>
-                    <input type="password" id="confirmacaoSenha">
-                    <span class="msg-erro"></span>
-                </div>
+                <div><label for="cad-senha">Senha</label><input type="password" id="cad-senha"></div>
+                <div><label for="cad-confirmacao">Confirmar senha</label><input type="password" id="cad-confirmacao"></div>
             </div>
-            
-
             <button type="submit" class="botao botao-bloco">Cadastrar</button>
         </form>
-
         <p class="auth-rodape">Já tem conta? <a href="#login">Entrar</a></p>
     </section>
 </main>
-<main data-tela="lista" hidden class="container">
+
+<!-- LISTA -->
+<main class="container" data-tela="lista" hidden>
     <div class="titulo-linha">
         <div>
-            <h1><span class="so-cid">Minhas ocorrências</span><span class="so-func">Todas as ocorrências</span></h1>
-            <p class="subtitulo" style="margin:0"
-              ><span class="so-cid">Acompanhe o andamento dos problemas que você registrou.</span><span class="so-func">Acompanhe e atualize o status das ocorrências registradas pelos cidadãos.</span></p>
+            <h1 id="lista-titulo">Minhas ocorrências</h1>
+            <p class="subtitulo" id="lista-sub" style="margin:0"></p>
         </div>
-        <a href="#nova" class="botao so-cid">+ Nova ocorrência</a>
+        <a href="#nova" class="botao" id="lista-nova">+ Nova ocorrência</a>
     </div>
-
-    
-
+    <div class="msgs"></div>
     <div class="resumo">
-        <div class="resumo-item">
-            <span>Total</span>
-            <strong>4</strong>
-        </div>
-        <div class="resumo-item aberto">
-            <span>Em aberto</span>
-            <strong>3</strong>
-        </div>
-        <div class="resumo-item resolvido">
-            <span>Resolvidas</span>
-            <strong>1</strong>
-        </div>
+        <div class="resumo-item"><span>Total</span><strong id="cont-total">0</strong></div>
+        <div class="resumo-item aberto"><span>Em aberto</span><strong id="cont-aberto">0</strong></div>
+        <div class="resumo-item resolvido"><span>Resolvidas</span><strong id="cont-resolvido">0</strong></div>
     </div>
-
-    
-
-    <div class="caixa tabela-caixa">
+    <div class="caixa vazio" id="lista-vazio" hidden>
+        <strong>Nenhuma ocorrência registrada ainda</strong>
+        <span id="vazio-texto"></span>
+        <div id="vazio-botao"><a href="#nova" class="botao">Registrar ocorrência</a></div>
+    </div>
+    <div class="caixa tabela-caixa" id="lista-tabela">
         <table class="tabela">
-            <thead>
-            <tr>
-                <th>Protocolo</th>
-                <th>Categoria</th>
-                <th>Descrição</th>
-                <th>Data</th>
-                <th>Status</th>
-                <th></th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr>
-                <td class="protocolo">OC202600004</td>
-                <td>Iluminação</td>
-                <td>Poste apagado em frente ao número 120</td>
-                <td class="data">26/11/2026 19:42</td>
-                <td><span class="status status-RECEBIDO">Recebido</span></td>
-                <td><a href="#detalhe" class="botao botao-contorno botao-pequeno">Ver</a></td>
-            </tr><tr>
-                <td class="protocolo">OC202600003</td>
-                <td>Buracos</td>
-                <td>Buraco grande na faixa da direita perto do semá...</td>
-                <td class="data">24/11/2026 08:15</td>
-                <td><span class="status status-EM_ATENDIMENTO">Em atendimento</span></td>
-                <td><a href="#detalhe" class="botao botao-contorno botao-pequeno">Ver</a></td>
-            </tr><tr>
-                <td class="protocolo">OC202600002</td>
-                <td>Alagamentos</td>
-                <td>Rua alaga sempre que chove, bueiro entupido</td>
-                <td class="data">19/11/2026 17:03</td>
-                <td><span class="status status-EM_ANALISE">Em análise</span></td>
-                <td><a href="#detalhe" class="botao botao-contorno botao-pequeno">Ver</a></td>
-            </tr><tr>
-                <td class="protocolo">OC202600001</td>
-                <td>Resíduos</td>
-                <td>Entulho descartado na calçada da praça</td>
-                <td class="data">10/11/2026 10:30</td>
-                <td><span class="status status-RESOLVIDO">Resolvido</span></td>
-                <td><a href="#detalhe" class="botao botao-contorno botao-pequeno">Ver</a></td>
-            </tr>
-            </tbody>
+            <thead><tr><th>Protocolo</th><th>Categoria</th><th>Descrição</th><th>Data</th><th>Status</th><th></th></tr></thead>
+            <tbody id="lista-corpo"></tbody>
         </table>
     </div>
 </main>
-<main data-tela="nova" hidden class="container">
+
+<!-- NOVA -->
+<main class="container" data-tela="nova" hidden>
     <h1>Registrar ocorrência</h1>
     <p class="subtitulo">Conte o que está acontecendo e onde. A ocorrência vai direto para o setor responsável.</p>
-
     <div class="grade">
         <div class="caixa">
-            <form data-acao="ocorrencia" novalidate>
-                <label for="categoria">Categoria</label>
-                <select id="categoria">
-                    <option value="">Selecione...</option>
-                    <option>Iluminação</option><option>Buracos</option><option>Acessibilidade</option><option>Resíduos</option><option>Alagamentos</option>
-                </select>
-                <span class="msg-erro"></span>
-
-                <label for="descricao">Descrição do problema</label>
-                <textarea id="descricao" rows="4"
-                          placeholder="Ex: Poste apagado em frente ao número 120"></textarea>
-                <span class="msg-erro"></span>
-
+            <form id="form-nova" novalidate>
+                <label for="nova-categoria">Categoria</label>
+                <select id="nova-categoria"><option value="">Selecione...</option></select>
+                <label for="nova-descricao">Descrição do problema</label>
+                <textarea id="nova-descricao" rows="4" placeholder="Ex: Poste apagado em frente ao número 120"></textarea>
                 <div class="linha">
-                    <div>
-                        <label for="latitude">Latitude</label>
-                        <input type="number" step="any" id="latitude">
-                        <span class="msg-erro"></span>
-                    </div>
-                    <div>
-                        <label for="longitude">Longitude</label>
-                        <input type="number" step="any" id="longitude">
-                        <span class="msg-erro"></span>
-                    </div>
+                    <div><label for="nova-lat">Latitude</label><input type="number" step="any" id="nova-lat"></div>
+                    <div><label for="nova-lng">Longitude</label><input type="number" step="any" id="nova-lng"></div>
                 </div>
-                <button type="button" class="botao botao-contorno" onclick="pegarLocalizacao()" style="margin-top:12px">Usar minha localização</button>
-
-                <label for="foto">Foto (opcional)</label>
-                <input type="file" id="foto" name="foto" accept="image/*">
+                <button type="button" class="botao botao-contorno" id="btn-local" style="margin-top:12px">Usar minha localização</button>
+                <p class="dica" id="local-dica"></p>
+                <label for="nova-foto">Foto (opcional)</label>
+                <input type="file" id="nova-foto" accept="image/*">
                 <p class="dica">Imagens de até 5 MB.</p>
-
                 <button type="submit" class="botao botao-bloco">Enviar ocorrência</button>
             </form>
         </div>
-
         <aside class="caixa">
             <h2>Dicas para um bom registro</h2>
             <ul class="passos">
@@ -650,106 +560,64 @@ body.anon .so-logado, body:not(.anon) .so-anon { display: none !important; }
         </aside>
     </div>
 </main>
-<main data-tela="parecidas" hidden class="container">
+
+<!-- PARECIDAS -->
+<main class="container" data-tela="parecidas" hidden>
     <h1>Já existem ocorrências parecidas perto desse local</h1>
     <p class="subtitulo">Se uma delas for o mesmo problema, confirme ela em vez de criar outra. Isso ajuda a prefeitura a priorizar.</p>
-
-    <div class="grade-cartoes">
-        <div class="cartao">
-            <div class="cartao-topo">
-                <strong>OC202600002</strong>
-                <span class="status status-EM_ANALISE">Em análise</span>
-            </div>
-            <p>Rua alaga sempre que chove, bueiro entupido na esquina.</p>
-            <small>Registrada em 19/11/2026 · 2 confirmação(ões)</small>
-            <form data-acao="confirmar">
-                <button type="submit" class="botao botao-bloco">É o mesmo problema, confirmar</button>
-            </form>
-        </div><div class="cartao">
-            <div class="cartao-topo">
-                <strong>OC202600005</strong>
-                <span class="status status-RECEBIDO">Recebido</span>
-            </div>
-            <p>Água acumulada na frente da escola depois da chuva.</p>
-            <small>Registrada em 25/11/2026 · 0 confirmação(ões)</small>
-            <form data-acao="confirmar">
-                <button type="submit" class="botao botao-bloco">É o mesmo problema, confirmar</button>
-            </form>
-        </div>
-    </div>
-
+    <div class="grade-cartoes" id="parecidas-lista"></div>
     <div class="caixa">
         <h2>Não é nenhuma dessas?</h2>
-        <form data-acao="ocorrencia">
-            <input type="hidden">
-            <input type="hidden">
-            <input type="hidden">
-            <input type="hidden">
-            <input type="hidden" name="ignorarSimilares" value="true">
-
-            <label for="foto">Anexe a foto novamente (opcional)</label>
-            <input type="file" id="foto" name="foto" accept="image/*">
-
-            <button type="submit" class="botao botao-secundario">Registrar como nova ocorrência</button>
-        </form>
+        <button type="button" class="botao botao-secundario" id="btn-registrar-mesmo" style="margin-top:0">Registrar como nova ocorrência</button>
     </div>
 </main>
-<main data-tela="detalhe" hidden class="container">
-    <a href="#lista" class="voltar">&larr; Voltar para a lista</a>
 
+<!-- DETALHE -->
+<main class="container" data-tela="detalhe" hidden>
+    <a href="#lista" class="voltar">&larr; Voltar para a lista</a>
     <div class="titulo-linha" style="margin-top:14px">
         <div>
-            <h1>Protocolo OC202600003</h1>
-            <p class="subtitulo" style="margin:0">Buracos · registrada em 24/11/2026</p>
+            <h1 id="det-titulo"></h1>
+            <p class="subtitulo" style="margin:0" id="det-sub"></p>
         </div>
-        <span id="status-atual" class="status status-EM_ATENDIMENTO">Em atendimento</span>
+        <span id="det-status" class="status"></span>
     </div>
-
-    
-
-    <p class="alerta sucesso" id="flash" hidden></p><div class="grade">
+    <div class="msgs"></div>
+    <div class="grade">
         <div>
             <div class="caixa">
                 <h2>Detalhes</h2>
-                <table class="dados">
-                    <tr><th>Descrição</th><td>Buraco grande na faixa da direita perto do semáforo, carros desviando para a outra faixa.</td></tr>
-                    <tr><th>Categoria</th><td>Buracos</td></tr>
-                    <tr><th>Data</th><td>24/11/2026 08:15</td></tr>
-                    <tr><th>Setor responsável</th><td>Secretaria de Obras</td></tr>
-                    <tr><th>Registrada por</th><td>Cidadão Teste</td></tr>
-                    <tr><th>Confirmações</th><td>3 morador(es) relataram o mesmo problema</td></tr>
-                </table>
-                
+                <table class="dados" id="det-dados"></table>
+                <img id="det-foto" class="foto" alt="Foto da ocorrência" hidden>
             </div>
-
             <div class="caixa">
                 <h2>Histórico</h2>
-                <ul class="historico" id="historico">
-                    <li><span class="quando">24/11/2026 08:15</span> <span>Ocorrência registrada como</span> <strong>Recebido</strong> <small>por Cidadão Teste</small></li><li><span class="quando">24/11/2026 14:02</span> <span>Recebido →</span> <strong>Em análise</strong> <small>por Funcionário Teste</small></li><li><span class="quando">25/11/2026 09:30</span> <span>Em análise →</span> <strong>Encaminhado</strong> <small>por Funcionário Teste</small></li><li><span class="quando">26/11/2026 11:10</span> <span>Encaminhado →</span> <strong>Em atendimento</strong> <small>por Funcionário Teste</small></li>
-                </ul>
+                <ul class="historico" id="det-historico"></ul>
             </div>
         </div>
-
         <div>
-            <div class="caixa so-func">
+            <div class="caixa" id="det-alterar">
                 <h2>Alterar status</h2>
-                <form data-acao="status">
-                    <select name="status">
-                        <option>Recebido</option><option>Em análise</option><option>Encaminhado</option><option selected>Em atendimento</option><option>Resolvido</option><option>Encerrado</option>
-                    </select>
+                <form id="form-status">
+                    <select id="det-select"></select>
                     <button type="submit" class="botao botao-bloco">Salvar status</button>
                 </form>
             </div>
-
+            <div class="caixa" id="det-confirmar">
+                <h2>Também viu esse problema?</h2>
+                <p class="dica" style="margin:0">Confirmar ajuda a prefeitura a priorizar o atendimento.</p>
+                <button type="button" class="botao botao-bloco" id="btn-confirmar">Confirmar ocorrência</button>
+            </div>
             <div class="caixa">
                 <h2>Localização</h2>
-                <div class="mapa"></div>
-                <span class="dica">-23.522815, -46.188210</span> ·
-                <a target="_blank">Abrir no Google Maps</a>
+                <div class="mapa">Mapa do OpenStreetMap aparece aqui no site rodando</div>
+                <span class="dica" id="det-coord"></span> ·
+                <a id="det-maps" target="_blank" rel="noopener">Abrir no Google Maps</a>
             </div>
         </div>
     </div>
 </main>
+
 <main data-tela="erro-404" hidden class="container erro-pagina">
     <div class="erro-codigo">404</div>
     <h1>Página não encontrada.</h1>
@@ -787,6 +655,7 @@ body.anon .so-logado, body:not(.anon) .so-anon { display: none !important; }
     </div>
 </main>
 
+
 <footer class="rodape">
     <div class="container rodape-conteudo">
         <span><strong>Ocorrências Urbanas</strong> · Registre e acompanhe problemas da sua cidade</span>
@@ -794,12 +663,12 @@ body.anon .so-logado, body:not(.anon) .so-anon { display: none !important; }
     </div>
 </footer>
 
-<details class="demo" open>
+<details class="demo" id="demo">
     <summary>Demonstração</summary>
     <div class="demo-corpo">
-        <p>Protótipo com dados de exemplo. Login: cidadao@teste.com ou funcionario@teste.com, qualquer senha.</p>
-        <p style="margin-top:4px"><strong>Telas</strong></p>
-        <div class="demo-botoes" style="margin-bottom:12px">
+        <p>Protótipo com dados de exemplo, salvos só neste navegador. Login: cidadao@teste.com ou funcionario@teste.com, senha 123456.</p>
+        <h3>Telas</h3>
+        <div class="demo-botoes">
             <button type="button" data-ir="login" data-papel="">Login</button>
             <button type="button" data-ir="cadastro" data-papel="">Cadastro</button>
             <button type="button" class="largo" data-ir="nova" data-papel="cid">Nova ocorrência (cidadão)</button>
@@ -808,73 +677,330 @@ body.anon .so-logado, body:not(.anon) .so-anon { display: none !important; }
             <button type="button" data-ir="parecidas" data-papel="cid">Parecidas</button>
             <button type="button" data-ir="detalhe" data-papel="func">Detalhe</button>
         </div>
-        <p><strong>Erros</strong></p>
+        <h3>Erros</h3>
         <div class="demo-botoes">
-            <a href="#erro-404">404</a>
-            <a href="#erro-403">403</a>
-            <a href="#erro-500">500</a>
-            <a href="#erro-503">503</a>
+            <button type="button" data-ir="erro-404">404</button>
+            <button type="button" data-ir="erro-403">403</button>
+            <button type="button" data-ir="erro-500">500</button>
+            <button type="button" data-ir="erro-503">503</button>
             <button type="button" class="largo" id="demo-conexao">Erro de conexão</button>
+        </div>
+        <h3>Dados</h3>
+        <div class="demo-botoes">
+            <button type="button" class="largo" id="demo-reset">Restaurar dados de exemplo</button>
         </div>
     </div>
 </details>
 
 <script>
 {
-    const estado = { papel: null, flash: null };
-    const protegidas = ["lista", "nova", "parecidas", "detalhe"];
-    const titulos = {
-        login: "Login", cadastro: "Criar conta", lista: "Ocorrências", nova: "Nova ocorrência",
-        parecidas: "Ocorrências parecidas", detalhe: "Ocorrência", "erro-404": "Página não encontrada",
-        "erro-403": "Acesso não autorizado", "erro-500": "Erro interno", "erro-503": "Serviço indisponível"
-    };
+    const CATEGORIAS = { ILUMINACAO: "Iluminação", BURACOS: "Buracos", ACESSIBILIDADE: "Acessibilidade", RESIDUOS: "Resíduos", ALAGAMENTOS: "Alagamentos" };
+    const SETORES = { BURACOS: "Secretaria de Obras", ACESSIBILIDADE: "Secretaria de Obras", ILUMINACAO: "Secretaria de Serviços Urbanos", RESIDUOS: "Secretaria de Serviços Urbanos", ALAGAMENTOS: "Defesa Civil" };
+    const STATUS = { RECEBIDO: "Recebido", EM_ANALISE: "Em análise", ENCAMINHADO: "Encaminhado", EM_ATENDIMENTO: "Em atendimento", RESOLVIDO: "Resolvido", ENCERRADO: "Encerrado" };
+    const FECHADOS = ["RESOLVIDO", "ENCERRADO"];
+    const RAIO = 0.0015;
+    const CHAVE = "ocorrencias-urbanas-demo";
 
-    function ir(tela) {
-        if (location.hash === "#" + tela) mostrar(); else location.hash = tela;
+    function exemplo() {
+        const cid = "cidadao@teste.com", fun = "funcionario@teste.com";
+        const h = (data, de, para, por) => ({ data, de, para, por });
+        return {
+            usuarios: [
+                { nome: "Funcionário Teste", email: fun, senha: "123456", papel: "FUNCIONARIO" },
+                { nome: "Cidadão Teste", email: cid, senha: "123456", papel: "CIDADAO" },
+                { nome: "Maria Souza", email: "maria@teste.com", senha: "123456", papel: "CIDADAO" }
+            ],
+            ocorrencias: [
+                { protocolo: "OC202600001", categoria: "RESIDUOS", descricao: "Entulho descartado na calçada da praça, atrapalhando a passagem.", data: "10/11/2026 10:30", status: "RESOLVIDO", lat: -23.519402, lng: -46.185033, email: cid, confirmacoes: [], foto: null,
+                  historico: [h("10/11/2026 10:30", null, "RECEBIDO", "Cidadão Teste"), h("11/11/2026 09:12", "RECEBIDO", "ENCAMINHADO", "Funcionário Teste"), h("14/11/2026 16:40", "ENCAMINHADO", "RESOLVIDO", "Funcionário Teste")] },
+                { protocolo: "OC202600002", categoria: "ALAGAMENTOS", descricao: "Rua alaga sempre que chove, bueiro entupido na esquina.", data: "19/11/2026 17:03", status: "EM_ANALISE", lat: -23.524105, lng: -46.190722, email: cid, confirmacoes: ["maria@teste.com", "x1"], foto: null,
+                  historico: [h("19/11/2026 17:03", null, "RECEBIDO", "Cidadão Teste"), h("20/11/2026 08:20", "RECEBIDO", "EM_ANALISE", "Funcionário Teste")] },
+                { protocolo: "OC202600003", categoria: "BURACOS", descricao: "Buraco grande na faixa da direita perto do semáforo, carros desviando para a outra faixa.", data: "24/11/2026 08:15", status: "EM_ATENDIMENTO", lat: -23.522815, lng: -46.188210, email: cid, confirmacoes: ["maria@teste.com", "x1", "x2"], foto: null,
+                  historico: [h("24/11/2026 08:15", null, "RECEBIDO", "Cidadão Teste"), h("24/11/2026 14:02", "RECEBIDO", "EM_ANALISE", "Funcionário Teste"), h("25/11/2026 09:30", "EM_ANALISE", "ENCAMINHADO", "Funcionário Teste"), h("26/11/2026 11:10", "ENCAMINHADO", "EM_ATENDIMENTO", "Funcionário Teste")] },
+                { protocolo: "OC202600004", categoria: "ILUMINACAO", descricao: "Poste apagado em frente ao número 120, rua fica muito escura à noite.", data: "26/11/2026 19:42", status: "RECEBIDO", lat: -23.520930, lng: -46.192140, email: cid, confirmacoes: [], foto: null,
+                  historico: [h("26/11/2026 19:42", null, "RECEBIDO", "Cidadão Teste")] },
+                { protocolo: "OC202600005", categoria: "ALAGAMENTOS", descricao: "Água acumulada na frente da escola depois da chuva.", data: "25/11/2026 07:50", status: "RECEBIDO", lat: -23.524700, lng: -46.191300, email: "maria@teste.com", confirmacoes: [], foto: null,
+                  historico: [h("25/11/2026 07:50", null, "RECEBIDO", "Maria Souza")] }
+            ],
+            sessao: null
+        };
+    }
+
+    let db;
+    try { db = JSON.parse(localStorage.getItem(CHAVE)) || exemplo(); } catch (e) { db = exemplo(); }
+    function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(db)); } catch (e) { /* sem armazenamento: segue em memória */ } }
+
+    let pendente = null;    // ocorrencia em espera na tela de parecidas
+    let flash = null;
+    let atual = null;       // protocolo aberto no detalhe
+
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const usuario = () => db.usuarios.find(u => u.email === db.sessao) || null;
+    const nomeDe = email => (db.usuarios.find(u => u.email === email) || { nome: "Morador" }).nome;
+    function agora() {
+        const d = new Date(), z = n => String(n).padStart(2, "0");
+        return z(d.getDate()) + "/" + z(d.getMonth() + 1) + "/" + d.getFullYear() + " " + z(d.getHours()) + ":" + z(d.getMinutes());
+    }
+    const badge = st => '<span class="status status-' + st + '">' + STATUS[st] + "</span>";
+
+    function ir(tela) { if (location.hash === "#" + tela) mostrar(); else location.hash = tela; }
+
+    function mensagens(tela) {
+        const box = document.querySelector('main[data-tela="' + tela + '"] .msgs');
+        if (!box) return;
+        box.innerHTML = "";
+        if (flash) {
+            box.innerHTML = '<p class="alerta ' + flash.tipo + '">' + esc(flash.texto) + "</p>";
+            flash = null;
+        }
+    }
+
+    function erroCampo(input, texto) {
+        input.classList.add("campo-erro");
+        const s = document.createElement("span");
+        s.className = "msg-erro";
+        s.textContent = texto;
+        input.insertAdjacentElement("afterend", s);
+    }
+    function limparErros(form) {
+        form.querySelectorAll(".msg-erro").forEach(e => e.remove());
+        form.querySelectorAll(".campo-erro").forEach(e => e.classList.remove("campo-erro"));
     }
 
     function mostrar() {
         let tela = location.hash.slice(1) || "login";
-        if (tela === "sair") { estado.papel = null; ir("login"); return; }
-        if (!titulos[tela]) tela = "erro-404";
-        if (protegidas.includes(tela) && !estado.papel) { ir("login"); return; }
-        if (tela === "nova" && estado.papel === "func") tela = "erro-403";
-        if ((tela === "login" || tela === "cadastro") && estado.papel) { ir("lista"); return; }
+        const u = usuario();
+        if (tela === "sair") { db.sessao = null; salvar(); ir("login"); return; }
+        if (tela.startsWith("detalhe-")) { atual = tela.slice(8); tela = "detalhe"; }
+        else if (tela === "detalhe") { atual = atual || db.ocorrencias[db.ocorrencias.length - 1].protocolo; }
+        const telas = ["login", "cadastro", "lista", "nova", "parecidas", "detalhe", "erro-404", "erro-403", "erro-500", "erro-503"];
+        if (!telas.includes(tela)) tela = "erro-404";
+        if (["lista", "nova", "parecidas", "detalhe"].includes(tela) && !u) { ir("login"); return; }
+        if ((tela === "login" || tela === "cadastro") && u) { ir("lista"); return; }
+        if (tela === "nova" && u.papel !== "CIDADAO") tela = "erro-403";
+        if (tela === "parecidas" && !pendente) { ir("nova"); return; }
+        if (tela === "detalhe" && !db.ocorrencias.some(o => o.protocolo === atual)) tela = "erro-404";
 
-        document.body.classList.toggle("anon", !estado.papel);
-        document.body.classList.toggle("papel-func", estado.papel === "func");
+        $("menu-logado").hidden = !u;
+        $("menu-anon").hidden = !!u;
+        if (u) {
+            $("nome-usuario").textContent = u.nome;
+            $("avatar").textContent = u.nome.charAt(0);
+            $("menu-nova").hidden = u.papel !== "CIDADAO";
+        }
+
+        if (tela === "lista") renderLista(u);
+        if (tela === "parecidas") renderParecidas();
+        if (tela === "detalhe") renderDetalhe(u);
+
         document.querySelectorAll("main[data-tela]").forEach(m => m.hidden = m.dataset.tela !== tela);
         document.querySelectorAll(".menu a").forEach(a => a.classList.toggle("ativo", a.getAttribute("href") === "#" + tela));
-        document.title = titulos[tela] + " - Ocorrências Urbanas";
-
-        const tela_el = document.querySelector('main[data-tela="' + tela + '"]');
-        tela_el.querySelectorAll(".alerta.dinamico").forEach(a => a.remove());
-        if (estado.flash) {
-            const p = document.createElement("p");
-            p.className = "alerta dinamico " + estado.flash.tipo;
-            p.textContent = estado.flash.texto;
-            const alvo = tela_el.querySelector("form") && tela !== "detalhe" ? tela_el.querySelector("form") : tela_el.querySelector(".grade");
-            alvo.parentNode.insertBefore(p, alvo);
-            estado.flash = null;
-        }
+        const titulos = { login: "Login", cadastro: "Criar conta", lista: "Ocorrências", nova: "Nova ocorrência", parecidas: "Ocorrências parecidas", detalhe: "Ocorrência" };
+        document.title = (titulos[tela] || "Erro") + " - Ocorrências Urbanas";
+        mensagens(tela);
         window.scrollTo(0, 0);
     }
 
-    function entrarComo(papel) {
-        estado.papel = papel || null;
-        if (!papel) return;
-        const nome = papel === "func" ? "Funcionário Teste" : "Cidadão Teste";
-        document.getElementById("nome-usuario").textContent = nome;
-        document.getElementById("avatar").textContent = nome.charAt(0);
+    function renderLista(u) {
+        const func = u.papel === "FUNCIONARIO";
+        const lista = db.ocorrencias.filter(o => func || o.email === u.email).slice().reverse();
+        $("lista-titulo").textContent = func ? "Todas as ocorrências" : "Minhas ocorrências";
+        $("lista-sub").textContent = func ? "Acompanhe e atualize o status das ocorrências registradas pelos cidadãos." : "Acompanhe o andamento dos problemas que você registrou.";
+        $("lista-nova").hidden = func;
+        $("cont-total").textContent = lista.length;
+        $("cont-aberto").textContent = lista.filter(o => !FECHADOS.includes(o.status)).length;
+        $("cont-resolvido").textContent = lista.filter(o => FECHADOS.includes(o.status)).length;
+        $("lista-vazio").hidden = lista.length > 0;
+        $("lista-tabela").hidden = lista.length === 0;
+        $("vazio-texto").textContent = func ? "Quando um cidadão registrar um problema, ele aparece aqui." : "Viu algum problema na rua? Registre e acompanhe por aqui.";
+        $("vazio-botao").hidden = func;
+        $("lista-corpo").innerHTML = lista.map(o => {
+            const d = o.descricao.length > 50 ? o.descricao.slice(0, 47) + "..." : o.descricao;
+            return '<tr data-p="' + o.protocolo + '"><td class="protocolo">' + o.protocolo + "</td><td>" + CATEGORIAS[o.categoria] +
+                "</td><td>" + esc(d) + '</td><td class="data">' + o.data + "</td><td>" + badge(o.status) +
+                '</td><td><a href="#detalhe-' + o.protocolo + '" class="botao botao-contorno botao-pequeno">Ver</a></td></tr>';
+        }).join("");
     }
 
-    document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => {
-        entrarComo(b.dataset.papel);
-        ir(b.dataset.ir);
-    }));
+    function similares(cat, lat, lng) {
+        return db.ocorrencias.filter(o => o.categoria === cat && !FECHADOS.includes(o.status)
+            && Math.abs(o.lat - lat) <= RAIO && Math.abs(o.lng - lng) <= RAIO);
+    }
 
+    function renderParecidas() {
+        $("parecidas-lista").innerHTML = similares(pendente.categoria, pendente.lat, pendente.lng).map(o =>
+            '<div class="cartao"><div class="cartao-topo"><strong>' + o.protocolo + "</strong>" + badge(o.status) + "</div>" +
+            "<p>" + esc(o.descricao) + "</p><small>Registrada em " + o.data.slice(0, 10) + " · " + o.confirmacoes.length + " confirmação(ões)</small>" +
+            '<form><button type="button" class="botao botao-bloco" data-confirmar="' + o.protocolo + '">É o mesmo problema, confirmar</button></form></div>'
+        ).join("");
+    }
+
+    function renderDetalhe(u) {
+        const o = db.ocorrencias.find(x => x.protocolo === atual);
+        const func = u.papel === "FUNCIONARIO";
+        $("det-titulo").textContent = "Protocolo " + o.protocolo;
+        $("det-sub").textContent = CATEGORIAS[o.categoria] + " · registrada em " + o.data.slice(0, 10);
+        $("det-status").className = "status status-" + o.status;
+        $("det-status").textContent = STATUS[o.status];
+        const linhas = [["Descrição", o.descricao], ["Categoria", CATEGORIAS[o.categoria]], ["Data", o.data], ["Setor responsável", SETORES[o.categoria]],
+            ["Registrada por", nomeDe(o.email)], ["Confirmações", o.confirmacoes.length + " morador(es) relataram o mesmo problema"]];
+        $("det-dados").innerHTML = linhas.map(l => "<tr><th>" + l[0] + "</th><td>" + esc(l[1]) + "</td></tr>").join("");
+        $("det-foto").hidden = !o.foto;
+        if (o.foto) $("det-foto").src = o.foto;
+        $("det-historico").innerHTML = o.historico.map(h =>
+            '<li><span class="quando">' + h.data + "</span> " + (h.de ? "<span>" + STATUS[h.de] + " →</span>" : "<span>Ocorrência registrada como</span>") +
+            " <strong>" + STATUS[h.para] + "</strong> <small>por " + esc(h.por) + "</small></li>").join("");
+        $("det-alterar").hidden = !func;
+        $("det-select").innerHTML = Object.keys(STATUS).map(k => '<option value="' + k + '"' + (k === o.status ? " selected" : "") + ">" + STATUS[k] + "</option>").join("");
+        const podeConfirmar = !func && o.email !== u.email && !FECHADOS.includes(o.status);
+        $("det-confirmar").hidden = !podeConfirmar;
+        $("btn-confirmar").disabled = o.confirmacoes.includes(u.email);
+        $("btn-confirmar").textContent = o.confirmacoes.includes(u.email) ? "Você já confirmou" : "Confirmar ocorrência";
+        $("det-coord").textContent = o.lat.toFixed(6) + ", " + o.lng.toFixed(6);
+        $("det-maps").href = "https://www.google.com/maps?q=" + o.lat + "," + o.lng;
+    }
+
+    function criar(dados) {
+        const u = usuario();
+        const protocolo = "OC" + new Date().getFullYear() + String(db.ocorrencias.length + 1).padStart(5, "0");
+        const data = agora();
+        db.ocorrencias.push({ protocolo, categoria: dados.categoria, descricao: dados.descricao, data, status: "RECEBIDO", lat: dados.lat, lng: dados.lng,
+            email: u.email, confirmacoes: [], foto: dados.foto, historico: [{ data, de: null, para: "RECEBIDO", por: u.nome }] });
+        salvar();
+        pendente = null;
+        $("form-nova").reset();
+        flash = { tipo: "sucesso", texto: "Ocorrência registrada com o protocolo " + protocolo + "." };
+        ir("detalhe-" + protocolo);
+    }
+
+    function confirmar(protocolo) {
+        const o = db.ocorrencias.find(x => x.protocolo === protocolo);
+        const u = usuario();
+        if (!o.confirmacoes.includes(u.email)) o.confirmacoes.push(u.email);
+        salvar();
+        pendente = null;
+        $("form-nova").reset();
+        flash = { tipo: "sucesso", texto: "Obrigado! Sua confirmação foi registrada nesta ocorrência." };
+        ir("detalhe-" + protocolo);
+    }
+
+    // ---------- formularios ----------
+    $("form-login").addEventListener("submit", e => {
+        e.preventDefault();
+        const email = $("login-email").value.trim().toLowerCase();
+        const u = db.usuarios.find(x => x.email === email && x.senha === $("login-senha").value);
+        if (!u) {
+            flash = { tipo: "erro", texto: "E-mail ou senha inválidos" };
+            mensagens("login");
+            return;
+        }
+        db.sessao = u.email;
+        salvar();
+        e.target.reset();
+        ir("lista");
+    });
+
+    $("form-cadastro").addEventListener("submit", e => {
+        e.preventDefault();
+        const f = e.target;
+        limparErros(f);
+        const nome = $("cad-nome").value.trim(), email = $("cad-email").value.trim().toLowerCase();
+        const senha = $("cad-senha").value, conf = $("cad-confirmacao").value;
+        let ok = true;
+        if (!nome) { erroCampo($("cad-nome"), "Informe seu nome"); ok = false; }
+        else if (nome.length < 3) { erroCampo($("cad-nome"), "O nome deve ter entre 3 e 100 caracteres"); ok = false; }
+        if (!email) { erroCampo($("cad-email"), "Informe seu e-mail"); ok = false; }
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { erroCampo($("cad-email"), "E-mail inválido"); ok = false; }
+        else if (db.usuarios.some(u => u.email === email)) { erroCampo($("cad-email"), "Este e-mail já está cadastrado"); ok = false; }
+        if (!senha) { erroCampo($("cad-senha"), "Informe uma senha"); ok = false; }
+        else if (senha.length < 6) { erroCampo($("cad-senha"), "A senha deve ter no mínimo 6 caracteres"); ok = false; }
+        if (!conf) { erroCampo($("cad-confirmacao"), "Confirme a senha"); ok = false; }
+        else if (senha && conf !== senha) { erroCampo($("cad-confirmacao"), "As senhas não conferem"); ok = false; }
+        if (!ok) return;
+        db.usuarios.push({ nome, email, senha, papel: "CIDADAO" });
+        salvar();
+        f.reset();
+        flash = { tipo: "sucesso", texto: "Conta criada com sucesso! Faça seu login." };
+        ir("login");
+        $("login-email").value = email;
+    });
+
+    $("nova-categoria").innerHTML += Object.keys(CATEGORIAS).map(k => '<option value="' + k + '">' + CATEGORIAS[k] + "</option>").join("");
+
+    $("form-nova").addEventListener("submit", e => {
+        e.preventDefault();
+        const f = e.target;
+        limparErros(f);
+        const categoria = $("nova-categoria").value, descricao = $("nova-descricao").value.trim();
+        const lat = parseFloat($("nova-lat").value), lng = parseFloat($("nova-lng").value);
+        let ok = true;
+        if (!categoria) { erroCampo($("nova-categoria"), "Selecione uma categoria"); ok = false; }
+        if (!descricao) { erroCampo($("nova-descricao"), "Descreva o problema"); ok = false; }
+        else if (descricao.length < 10) { erroCampo($("nova-descricao"), "A descrição deve ter entre 10 e 1000 caracteres"); ok = false; }
+        if (isNaN(lat)) { erroCampo($("nova-lat"), "Informe a latitude"); ok = false; }
+        if (isNaN(lng)) { erroCampo($("nova-lng"), "Informe a longitude"); ok = false; }
+        if (!ok) return;
+
+        const seguir = foto => {
+            const dados = { categoria, descricao, lat, lng, foto };
+            if (similares(categoria, lat, lng).length) { pendente = dados; ir("parecidas"); }
+            else criar(dados);
+        };
+        const arq = $("nova-foto").files[0];
+        if (arq && arq.size <= 5 * 1024 * 1024) {
+            const leitor = new FileReader();
+            leitor.onload = () => seguir(leitor.result);
+            leitor.readAsDataURL(arq);
+        } else {
+            seguir(null);
+        }
+    });
+
+    $("btn-local").addEventListener("click", () => {
+        const exemplo = () => {
+            $("nova-lat").value = "-23.522815";
+            $("nova-lng").value = "-46.188210";
+            $("local-dica").textContent = "Localização indisponível neste navegador. Usei um ponto de exemplo.";
+        };
+        if (!navigator.geolocation) { exemplo(); return; }
+        $("local-dica").textContent = "Buscando localização...";
+        navigator.geolocation.getCurrentPosition(pos => {
+            $("nova-lat").value = pos.coords.latitude.toFixed(6);
+            $("nova-lng").value = pos.coords.longitude.toFixed(6);
+            $("local-dica").textContent = "";
+        }, exemplo, { timeout: 8000 });
+    });
+
+    $("parecidas-lista").addEventListener("click", e => {
+        const b = e.target.closest("[data-confirmar]");
+        if (b) confirmar(b.dataset.confirmar);
+    });
+    $("btn-registrar-mesmo").addEventListener("click", () => criar(pendente));
+
+    $("form-status").addEventListener("submit", e => {
+        e.preventDefault();
+        const o = db.ocorrencias.find(x => x.protocolo === atual);
+        const novo = $("det-select").value;
+        if (novo !== o.status) {
+            o.historico.push({ data: agora(), de: o.status, para: novo, por: usuario().nome });
+            o.status = novo;
+            salvar();
+        }
+        flash = { tipo: "sucesso", texto: "Status atualizado." };
+        mostrar();
+    });
+
+    $("btn-confirmar").addEventListener("click", () => confirmar(atual));
+
+    $("lista-corpo").addEventListener("click", e => {
+        const tr = e.target.closest("tr[data-p]");
+        if (tr && !e.target.closest("a")) ir("detalhe-" + tr.dataset.p);
+    });
+
+    // ---------- erro de conexao ----------
     function mostrarErroConexao() {
-        if (document.getElementById("erro-conexao")) return;
+        if ($("erro-conexao")) return;
         const tela = document.createElement("div");
         tela.id = "erro-conexao";
         tela.className = "erro-overlay";
@@ -894,86 +1020,39 @@ body.anon .so-logado, body:not(.anon) .so-anon { display: none !important; }
             '  <p class="erro-status" id="erro-conexao-status"></p>' +
             '</div>';
         document.body.appendChild(tela);
-        document.getElementById("erro-conexao-tentar").addEventListener("click", () => {
-            const status = document.getElementById("erro-conexao-status");
-            status.textContent = "Testando conexão...";
+        $("erro-conexao-tentar").addEventListener("click", () => {
+            $("erro-conexao-status").textContent = "Testando conexão...";
             setTimeout(() => tela.remove(), 700);
         });
     }
+    window.addEventListener("offline", mostrarErroConexao);
 
-    const statusClasse = {
-        "Recebido": "RECEBIDO", "Em análise": "EM_ANALISE", "Encaminhado": "ENCAMINHADO",
-        "Em atendimento": "EM_ATENDIMENTO", "Resolvido": "RESOLVIDO", "Encerrado": "ENCERRADO"
-    };
-
-    function agora() {
-        const d = new Date(), z = n => String(n).padStart(2, "0");
-        return z(d.getDate()) + "/" + z(d.getMonth() + 1) + "/" + d.getFullYear() + " " + z(d.getHours()) + ":" + z(d.getMinutes());
-    }
-
-    document.addEventListener("submit", e => {
-        e.preventDefault();
-        const form = e.target;
-        const acao = form.dataset.acao;
-        if (acao === "login") {
-            const email = form.querySelector("#email").value.trim().toLowerCase();
-            const senha = form.querySelector("#senha").value;
-            if (!email || !senha) {
-                estado.flash = { tipo: "erro", texto: "E-mail ou senha inválidos" };
-                mostrar();
-                return;
-            }
-            entrarComo(email.startsWith("funcionario") ? "func" : "cid");
-            form.reset();
-            ir("lista");
-        } else if (acao === "cadastro") {
-            estado.flash = { tipo: "sucesso", texto: "Conta criada com sucesso! Faça seu login." };
-            form.reset();
-            ir("login");
-        } else if (acao === "ocorrencia") {
-            if (form.closest('[data-tela="parecidas"]')) {
-                estado.flash = { tipo: "sucesso", texto: "Ocorrência registrada." };
-                ir("detalhe");
-            } else {
-                ir("parecidas");
-            }
-        } else if (acao === "confirmar") {
-            estado.flash = { tipo: "sucesso", texto: "Obrigado! Sua confirmação foi registrada nesta ocorrência." };
-            ir("detalhe");
-        } else if (acao === "status") {
-            const novo = form.querySelector("select").value;
-            const badge = document.getElementById("status-atual");
-            const anterior = badge.textContent;
-            if (novo !== anterior) {
-                badge.textContent = novo;
-                badge.className = "status status-" + statusClasse[novo];
-                const li = document.createElement("li");
-                li.innerHTML = '<span class="quando"></span> <span></span> <strong></strong> <small>por Funcionário Teste</small>';
-                li.children[0].textContent = agora();
-                li.children[1].textContent = anterior + " →";
-                li.children[2].textContent = novo;
-                document.getElementById("historico").appendChild(li);
-            }
-            estado.flash = { tipo: "sucesso", texto: "Status atualizado." };
-            mostrar();
+    // ---------- painel de demonstracao ----------
+    document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => {
+        const papel = b.dataset.papel;
+        if (papel !== undefined) {
+            db.sessao = papel === "cid" ? "cidadao@teste.com" : papel === "func" ? "funcionario@teste.com" : null;
+            salvar();
         }
-    });
-
-    window.pegarLocalizacao = () => {
-        document.getElementById("latitude").value = "-23.522815";
-        document.getElementById("longitude").value = "-46.188210";
-    };
-    document.querySelectorAll('[onclick="pegarLocalizacao()"]').forEach(b => {
-        b.removeAttribute("onclick");
-        b.addEventListener("click", window.pegarLocalizacao);
+        if (b.dataset.ir === "parecidas") {
+            pendente = { categoria: "ALAGAMENTOS", descricao: "Rua cheia de água depois da chuva de ontem.", lat: -23.5243, lng: -46.1910, foto: null };
+        }
+        ir(b.dataset.ir);
+        if (window.innerWidth < 700) $("demo").open = false;
+    }));
+    $("demo-conexao").addEventListener("click", mostrarErroConexao);
+    $("demo-reset").addEventListener("click", () => {
+        const sessao = db.sessao;
+        db = exemplo();
+        db.sessao = sessao;
+        salvar();
+        flash = { tipo: "sucesso", texto: "Dados de exemplo restaurados." };
+        mostrar();
     });
     document.querySelectorAll('a[href="javascript:history.back()"]').forEach(a => {
-        a.href = "#";
+        a.href = "#lista";
         a.addEventListener("click", e => { e.preventDefault(); history.back(); });
     });
-    document.querySelectorAll(".mapa").forEach(m => m.textContent = "Mapa do OpenStreetMap aparece aqui no site rodando");
-    document.getElementById("demo-conexao").addEventListener("click", mostrarErroConexao);
-    if (window.innerWidth < 700) document.querySelector(".demo").open = false;
 
     window.addEventListener("hashchange", mostrar);
     mostrar();
