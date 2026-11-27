@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Login')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="container auth">
+    <section class="auth-info">
+        <h1>Ajude a cuidar da sua cidade</h1>
+        <p>Registre buracos, falta de iluminação, alagamentos e outros problemas do seu bairro e acompanhe tudo até a solução.</p>
+        <ul class="passos">
+            <li><span class="numero">1</span><div><strong>Registre</strong><span>Descreva o problema, marque o local e envie uma foto.</span></div></li>
+            <li><span class="numero">2</span><div><strong>Acompanhe</strong><span>Receba um protocolo e veja cada mudança de status.</span></div></li>
+            <li><span class="numero">3</span><div><strong>Resolvido</strong><span>O setor responsável da prefeitura cuida do atendimento.</span></div></li>
+        </ul>
+    </section>
+
+    <section class="caixa auth-cartao">
+        <h2>Entrar</h2>
+        <p class="subtitulo">Acesse sua conta para continuar.</p>
+        <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+        <form th:action="@{/login}" method="post">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" th:value="${email}" placeholder="voce@email.com" required>
+
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" placeholder="Sua senha" required>
+
+            <button type="submit" class="botao botao-bloco">Entrar</button>
+        </form>
+
+        <p class="auth-rodape">Não tem conta? <a th:href="@{/cadastro}">Cadastre-se</a></p>
+
+        <div class="contas-teste">
+            Contas de teste (senha <strong>123456</strong>):<br>
+            cidadao@teste.com · funcionario@teste.com
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

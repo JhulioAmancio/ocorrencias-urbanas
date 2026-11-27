@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erro')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+<main th:replace="~{fragments/layout :: erro(${status}, 'Não foi possível concluir a solicitação.', 'Verifique os dados enviados e tente novamente.')}"></main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

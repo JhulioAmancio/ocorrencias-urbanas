@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ocorrências')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="container" th:with="funcionario=${session.usuarioLogado.papel.name() == 'FUNCIONARIO'}">
+    <div class="titulo-linha">
+        <div>
+            <h1 th:text="${funcionario} ? 'Todas as ocorrências' : 'Minhas ocorrências'">Ocorrências</h1>
+            <p class="subtitulo" style="margin:0"
+               th:text="${funcionario} ? 'Acompanhe e atualize o status das ocorrências registradas pelos cidadãos.' : 'Acompanhe o andamento dos problemas que você registrou.'">Texto</p>
+        </div>
+        <a th:href="@{/ocorrencias/nova}" class="botao" th:unless="${funcionario}">+ Nova ocorrência</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: mensagens}"></div>
+
+    <div class="resumo">
+        <div class="resumo-item">
+            <span>Total</span>
+            <strong th:text="${#lists.size(ocorrencias)}">0</strong>
+        </div>
+        <div class="resumo-item aberto">
+            <span>Em aberto</span>
+            <strong th:text="${#lists.size(ocorrencias.?[status.name() != 'RESOLVIDO' and status.name() != 'ENCERRADO'])}">0</strong>
+        </div>
+        <div class="resumo-item resolvido">
+            <span>Resolvidas</span>
+            <strong th:text="${#lists.size(ocorrencias.?[status.name() == 'RESOLVIDO' or status.name() == 'ENCERRADO'])}">0</strong>
+        </div>
+    </div>
+
+    <div class="caixa vazio" th:if="${#lists.isEmpty(ocorrencias)}">
+        <strong>Nenhuma ocorrência registrada ainda</strong>
+        <span th:text="${funcionario} ? 'Quando um cidadão registrar um problema, ele aparece aqui.' : 'Viu algum problema na rua? Registre e acompanhe por aqui.'">Texto</span>
+        <div th:unless="${funcionario}"><a th:href="@{/ocorrencias/nova}" class="botao">Registrar ocorrência</a></div>
+    </div>
+
+    <div class="caixa tabela-caixa" th:unless="${#lists.isEmpty(ocorrencias)}">
+        <table class="tabela">
+            <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Categoria</th>
+                <th>Descrição</th>
+                <th>Data</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="o : ${ocorrencias}">
+                <td class="protocolo" th:text="${o.protocolo}">OC202600001</td>
+                <td th:text="${o.categoria.descricao}">Buracos</td>
+                <td th:text="${#strings.abbreviate(o.descricao, 50)}">Descrição</td>
+                <td class="data" th:text="${#temporals.format(o.dataCriacao, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                <td><span th:class="'status status-' + ${o.status.name()}" th:text="${o.status.descricao}">Recebido</span></td>
+                <td><a th:href="@{/ocorrencias/{p}(p=${o.protocolo})}" class="botao botao-contorno botao-pequeno">Ver</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erro interno')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+<main th:replace="~{fragments/layout :: erro('500', 'Erro interno do servidor.', 'Algo deu errado do nosso lado. Tente novamente em alguns instantes.')}"></main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

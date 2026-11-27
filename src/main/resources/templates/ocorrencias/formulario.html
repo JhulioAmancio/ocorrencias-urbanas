@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Nova ocorrência')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="container">
+    <h1>Registrar ocorrência</h1>
+    <p class="subtitulo">Conte o que está acontecendo e onde. A ocorrência vai direto para o setor responsável.</p>
+
+    <div class="grade">
+        <div class="caixa">
+            <form th:action="@{/ocorrencias}" th:object="${ocorrenciaForm}" method="post" enctype="multipart/form-data" novalidate>
+                <label for="categoria">Categoria</label>
+                <select id="categoria" th:field="*{categoria}" th:errorclass="campo-erro">
+                    <option value="">Selecione...</option>
+                    <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.descricao}"></option>
+                </select>
+                <span class="msg-erro" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}"></span>
+
+                <label for="descricao">Descrição do problema</label>
+                <textarea id="descricao" rows="4" th:field="*{descricao}" th:errorclass="campo-erro"
+                          placeholder="Ex: Poste apagado em frente ao número 120"></textarea>
+                <span class="msg-erro" th:if="${#fields.hasErrors('descricao')}" th:errors="*{descricao}"></span>
+
+                <div class="linha">
+                    <div>
+                        <label for="latitude">Latitude</label>
+                        <input type="number" step="any" id="latitude" th:field="*{latitude}" th:errorclass="campo-erro">
+                        <span class="msg-erro" th:if="${#fields.hasErrors('latitude')}" th:errors="*{latitude}"></span>
+                    </div>
+                    <div>
+                        <label for="longitude">Longitude</label>
+                        <input type="number" step="any" id="longitude" th:field="*{longitude}" th:errorclass="campo-erro">
+                        <span class="msg-erro" th:if="${#fields.hasErrors('longitude')}" th:errors="*{longitude}"></span>
+                    </div>
+                </div>
+                <button type="button" class="botao botao-contorno" onclick="pegarLocalizacao()" style="margin-top:12px">Usar minha localização</button>
+
+                <label for="foto">Foto (opcional)</label>
+                <input type="file" id="foto" name="foto" accept="image/*">
+                <p class="dica">Imagens de até 5 MB.</p>
+
+                <button type="submit" class="botao botao-bloco">Enviar ocorrência</button>
+            </form>
+        </div>
+
+        <aside class="caixa">
+            <h2>Dicas para um bom registro</h2>
+            <ul class="passos">
+                <li><span class="numero">1</span><div><strong>Seja específico</strong><span>Informe ponto de referência, número ou esquina.</span></div></li>
+                <li><span class="numero">2</span><div><strong>Marque o local</strong><span>Use o botão de localização estando perto do problema.</span></div></li>
+                <li><span class="numero">3</span><div><strong>Envie uma foto</strong><span>Ajuda a equipe a entender a gravidade.</span></div></li>
+            </ul>
+        </aside>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+
+<script>
+    function pegarLocalizacao() {
+        if (!navigator.geolocation) {
+            alert("Seu navegador não suporta localização.");
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            document.getElementById("latitude").value = pos.coords.latitude.toFixed(6);
+            document.getElementById("longitude").value = pos.coords.longitude.toFixed(6);
+        }, function () {
+            alert("Não foi possível obter a localização. Preencha manualmente.");
+        });
+    }
+</script>
+</body>
+</html>

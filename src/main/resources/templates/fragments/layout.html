@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' - Ocorrências Urbanas'">Ocorrências Urbanas</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M12 5a5 5 0 0 0-5 5c0 3.6 5 9 5 9s5-5.4 5-9a5 5 0 0 0-5-5zm0 6.8a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z' fill='white'/%3E%3C/svg%3E">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<header th:fragment="menu" class="topo">
+    <div class="container topo-conteudo">
+        <a th:href="@{/}" class="logo">
+            <span class="logo-icone">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+            </span>
+            Ocorrências Urbanas
+        </a>
+        <nav class="menu" th:if="${session.usuarioLogado != null}">
+            <a th:href="@{/ocorrencias}">Ocorrências</a>
+            <a th:href="@{/ocorrencias/nova}"
+               th:if="${session.usuarioLogado.papel.name() == 'CIDADAO'}">Nova ocorrência</a>
+            <span class="usuario">
+                <span class="avatar" th:text="${#strings.substring(session.usuarioLogado.nome, 0, 1)}">F</span>
+                <span class="usuario-nome" th:text="${session.usuarioLogado.nome}">Fulano</span>
+            </span>
+            <a th:href="@{/logout}" class="sair">Sair</a>
+        </nav>
+        <nav class="menu" th:if="${session.usuarioLogado == null}">
+            <a th:href="@{/login}">Entrar</a>
+            <a th:href="@{/cadastro}" class="botao botao-claro">Criar conta</a>
+        </nav>
+    </div>
+</header>
+
+<div th:fragment="mensagens">
+    <p class="alerta sucesso" th:if="${sucesso}" th:text="${sucesso}"></p>
+    <p class="alerta erro" th:if="${erro}" th:text="${erro}"></p>
+</div>
+
+<main th:fragment="erro(codigo, titulo, mensagem)" class="container erro-pagina">
+    <div class="erro-codigo" th:text="${codigo}">404</div>
+    <h1 th:text="${titulo}">Página não encontrada.</h1>
+    <p th:text="${mensagem}">Mensagem</p>
+    <div class="erro-acoes">
+        <a th:href="@{/}" class="botao">Ir para o início</a>
+        <a href="javascript:history.back()" class="botao botao-contorno">Voltar</a>
+    </div>
+</main>
+
+<footer th:fragment="rodape" class="rodape">
+    <div class="container rodape-conteudo">
+        <span><strong>Ocorrências Urbanas</strong> · Registre e acompanhe problemas da sua cidade</span>
+        <span>Projeto Integrador - ADS 3º semestre</span>
+    </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Acesso não autorizado')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+<main th:replace="~{fragments/layout :: erro('403', 'Acesso não autorizado.', 'Seu usuário não tem permissão para acessar esta página. Se acha que isso é um engano, fale com o administrador.')}"></main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

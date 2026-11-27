@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Serviço indisponível')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+<main th:replace="~{fragments/layout :: erro('503', 'Serviço temporariamente indisponível.', 'O sistema está em manutenção ou sobrecarregado no momento. Tente novamente daqui a pouco.')}"></main>
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>

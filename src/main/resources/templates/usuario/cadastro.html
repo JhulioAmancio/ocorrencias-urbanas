@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Criar conta')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: menu}"></header>
+
+<main class="container auth">
+    <section class="auth-info">
+        <h1>Crie sua conta</h1>
+        <p>Com uma conta você registra ocorrências, confirma problemas já relatados por outros moradores e acompanha o andamento de cada uma.</p>
+        <ul class="passos">
+            <li><span class="numero">1</span><div><strong>Rápido</strong><span>Só nome, e-mail e senha.</span></div></li>
+            <li><span class="numero">2</span><div><strong>Seguro</strong><span>Sua senha é guardada criptografada.</span></div></li>
+        </ul>
+    </section>
+
+    <section class="caixa auth-cartao">
+        <h2>Criar conta</h2>
+        <p class="subtitulo">Preencha os dados abaixo.</p>
+
+        <form th:action="@{/cadastro}" th:object="${usuarioForm}" method="post" novalidate>
+            <label for="nome">Nome</label>
+            <input type="text" id="nome" th:field="*{nome}" th:errorclass="campo-erro" placeholder="Seu nome completo">
+            <span class="msg-erro" th:if="${#fields.hasErrors('nome')}" th:errors="*{nome}"></span>
+
+            <label for="email">E-mail</label>
+            <input type="email" id="email" th:field="*{email}" th:errorclass="campo-erro" placeholder="voce@email.com">
+            <span class="msg-erro" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+
+            <div class="linha">
+                <div>
+                    <label for="senha">Senha</label>
+                    <input type="password" id="senha" th:field="*{senha}" th:errorclass="campo-erro">
+                    <span class="msg-erro" th:if="${#fields.hasErrors('senha')}" th:errors="*{senha}"></span>
+                </div>
+                <div>
+                    <label for="confirmacaoSenha">Confirmar senha</label>
+                    <input type="password" id="confirmacaoSenha" th:field="*{confirmacaoSenha}" th:errorclass="campo-erro">
+                    <span class="msg-erro" th:if="${#fields.hasErrors('confirmacaoSenha')}" th:errors="*{confirmacaoSenha}"></span>
+                </div>
+            </div>
+            <span class="msg-erro" th:if="${#fields.hasErrors('senhasIguais')}" th:errors="*{senhasIguais}"></span>
+
+            <button type="submit" class="botao botao-bloco">Cadastrar</button>
+        </form>
+
+        <p class="auth-rodape">Já tem conta? <a th:href="@{/login}">Entrar</a></p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: rodape}"></footer>
+</body>
+</html>
