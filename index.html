@@ -797,7 +797,18 @@ body.anon .so-logado, body:not(.anon) .so-anon { display: none !important; }
 <details class="demo" open>
     <summary>Demonstração</summary>
     <div class="demo-corpo">
-        <p>Protótipo navegável com dados de exemplo. Entre com cidadao@teste.com ou funcionario@teste.com.</p>
+        <p>Protótipo com dados de exemplo. Login: cidadao@teste.com ou funcionario@teste.com, qualquer senha.</p>
+        <p style="margin-top:4px"><strong>Telas</strong></p>
+        <div class="demo-botoes" style="margin-bottom:12px">
+            <button type="button" data-ir="login" data-papel="">Login</button>
+            <button type="button" data-ir="cadastro" data-papel="">Cadastro</button>
+            <button type="button" class="largo" data-ir="nova" data-papel="cid">Nova ocorrência (cidadão)</button>
+            <button type="button" data-ir="lista" data-papel="cid">Lista cidadão</button>
+            <button type="button" data-ir="lista" data-papel="func">Lista funcionário</button>
+            <button type="button" data-ir="parecidas" data-papel="cid">Parecidas</button>
+            <button type="button" data-ir="detalhe" data-papel="func">Detalhe</button>
+        </div>
+        <p><strong>Erros</strong></p>
         <div class="demo-botoes">
             <a href="#erro-404">404</a>
             <a href="#erro-403">403</a>
@@ -849,6 +860,19 @@ body.anon .so-logado, body:not(.anon) .so-anon { display: none !important; }
         window.scrollTo(0, 0);
     }
 
+    function entrarComo(papel) {
+        estado.papel = papel || null;
+        if (!papel) return;
+        const nome = papel === "func" ? "Funcionário Teste" : "Cidadão Teste";
+        document.getElementById("nome-usuario").textContent = nome;
+        document.getElementById("avatar").textContent = nome.charAt(0);
+    }
+
+    document.querySelectorAll("[data-ir]").forEach(b => b.addEventListener("click", () => {
+        entrarComo(b.dataset.papel);
+        ir(b.dataset.ir);
+    }));
+
     function mostrarErroConexao() {
         if (document.getElementById("erro-conexao")) return;
         const tela = document.createElement("div");
@@ -899,10 +923,7 @@ body.anon .so-logado, body:not(.anon) .so-anon { display: none !important; }
                 mostrar();
                 return;
             }
-            estado.papel = email.startsWith("funcionario") ? "func" : "cid";
-            const nome = estado.papel === "func" ? "Funcionário Teste" : "Cidadão Teste";
-            document.getElementById("nome-usuario").textContent = nome;
-            document.getElementById("avatar").textContent = nome.charAt(0);
+            entrarComo(email.startsWith("funcionario") ? "func" : "cid");
             form.reset();
             ir("lista");
         } else if (acao === "cadastro") {
