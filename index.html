@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocorrências Urbanas</title>
+<style>
+:root {
+    --azul: #2563eb;
+    --azul-escuro: #1d4ed8;
+    --azul-claro: #eff6ff;
+    --marinho: #0f172a;
+    --texto: #1e293b;
+    --texto-suave: #64748b;
+    --borda: #e2e8f0;
+    --fundo: #f1f5f9;
+    --branco: #fff;
+    --vermelho: #dc2626;
+    --verde: #16a34a;
+    --raio: 12px;
+    --sombra: 0 1px 2px rgba(15, 23, 42, .06), 0 4px 16px rgba(15, 23, 42, .06);
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    background: var(--fundo);
+    color: var(--texto);
+}
+
+body > main { flex: 1; }
+
+a { color: var(--azul); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.container {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 28px 20px;
+}
+
+h1 { font-size: 26px; line-height: 1.25; margin: 0 0 6px; letter-spacing: -.01em; }
+h2 { font-size: 17px; margin: 0 0 14px; }
+.subtitulo { color: var(--texto-suave); margin: 0 0 24px; }
+
+/* ---------- topo ---------- */
+.topo {
+    background: var(--marinho);
+    color: var(--branco);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+.topo-conteudo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--branco);
+    font-weight: 700;
+    font-size: 17px;
+}
+.logo:hover { text-decoration: none; }
+.logo-icone {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--azul);
+}
+.menu { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.menu a {
+    color: #cbd5e1;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+.menu a:hover { color: var(--branco); background: rgba(255, 255, 255, .08); text-decoration: none; }
+.menu a.ativo { color: var(--branco); background: rgba(255, 255, 255, .12); }
+.menu .botao-claro { margin: 0 0 0 6px; color: var(--marinho); background: var(--branco); }
+.menu .botao-claro:hover { color: var(--marinho); background: #e2e8f0; }
+.usuario { display: flex; align-items: center; gap: 8px; margin-left: 10px; color: #e2e8f0; font-size: 14px; }
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--azul);
+    color: var(--branco);
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+}
+.menu .sair { color: #fca5a5; }
+
+/* ---------- rodape ---------- */
+.rodape { background: var(--branco); border-top: 1px solid var(--borda); color: var(--texto-suave); font-size: 13px; }
+.rodape-conteudo { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 18px; padding-bottom: 18px; }
+
+/* ---------- caixas ---------- */
+.caixa, .cartao {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    padding: 24px;
+    margin-bottom: 20px;
+}
+.cartao-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.cartao p { margin: 0 0 8px; }
+.cartao small { color: var(--texto-suave); }
+
+.titulo-linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+.titulo-linha h1 { margin: 0; }
+.centro { text-align: center; }
+.vazio {
+    text-align: center;
+    color: var(--texto-suave);
+    padding: 48px 20px;
+}
+.vazio strong { display: block; color: var(--texto); font-size: 17px; margin-bottom: 4px; }
+
+.grade { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: start; }
+.grade-cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.grade-cartoes .cartao { margin: 0; display: flex; flex-direction: column; }
+.grade-cartoes form { margin-top: auto; }
+
+/* ---------- resumo (lista) ---------- */
+.resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 22px; }
+.resumo-item {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra);
+    padding: 18px 20px;
+}
+.resumo-item span { display: block; color: var(--texto-suave); font-size: 13px; }
+.resumo-item strong { font-size: 28px; }
+.resumo-item.aberto strong { color: #d97706; }
+.resumo-item.resolvido strong { color: var(--verde); }
+
+/* ---------- formularios ---------- */
+label { display: block; margin: 16px 0 6px; font-weight: 600; font-size: 14px; }
+form > label:first-child, form > input[type=hidden] + label { margin-top: 0; }
+input, select, textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: var(--branco);
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--texto);
+    transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+}
+input[type=file] { padding: 8px; background: #f8fafc; border-style: dashed; cursor: pointer; }
+textarea { resize: vertical; }
+.linha { display: flex; gap: 12px; align-items: flex-start; }
+.linha > div { flex: 1; }
+.linha select { width: auto; flex: 1; }
+.linha .botao { margin-top: 0; }
+.dica { font-size: 13px; color: var(--texto-suave); margin-top: 6px; }
+
+.campo-erro, .campo-erro:focus { border-color: var(--vermelho); box-shadow: 0 0 0 3px rgba(220, 38, 38, .12); }
+.msg-erro { color: var(--vermelho); font-size: 13px; display: block; margin-top: 4px; }
+
+/* ---------- botoes ---------- */
+.botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--azul);
+    color: var(--branco);
+    border: 1px solid transparent;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: background .15s;
+}
+.botao:hover { background: var(--azul-escuro); text-decoration: none; }
+.botao:disabled { opacity: .65; cursor: wait; }
+.botao.carregando::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: girar .7s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+.botao-bloco { width: 100%; }
+.botao-secundario { background: #475569; }
+.botao-secundario:hover { background: #334155; }
+.botao-contorno { background: var(--branco); color: var(--texto); border-color: #cbd5e1; }
+.botao-contorno:hover { background: #f8fafc; }
+.botao-pequeno { padding: 6px 12px; font-size: 13px; margin: 0; }
+.titulo-linha .botao { margin-top: 0; }
+
+/* ---------- alertas ---------- */
+.alerta { padding: 12px 16px; border-radius: 8px; margin: 0 0 18px; font-size: 14px; border: 1px solid; }
+.alerta.sucesso { background: #f0fdf4; color: #166534; border-color: #bbf7d0; }
+.alerta.erro { background: #fef2f2; color: #991b1b; border-color: #fecaca; }
+
+/* ---------- tela de login / cadastro ---------- */
+.auth {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 48px;
+    align-items: center;
+    padding-top: 56px;
+    padding-bottom: 56px;
+}
+.auth-info h1 { font-size: 36px; margin-bottom: 14px; }
+.auth-info > p { color: var(--texto-suave); font-size: 17px; margin: 0 0 28px; max-width: 460px; }
+.passos { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.passos li { display: flex; gap: 14px; align-items: flex-start; }
+.passos .numero {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--azul-claro);
+    color: var(--azul);
+    font-weight: 700;
+}
+.passos strong { display: block; }
+.passos span { color: var(--texto-suave); font-size: 14px; }
+.auth-cartao { padding: 32px; margin: 0; }
+.auth-cartao h2 { font-size: 22px; margin-bottom: 4px; }
+.auth-cartao .subtitulo { margin-bottom: 22px; }
+.auth-rodape { text-align: center; margin: 20px 0 0; font-size: 14px; color: var(--texto-suave); }
+.contas-teste {
+    margin-top: 20px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
+/* ---------- tabelas ---------- */
+.tabela-caixa { padding: 0; overflow: hidden; }
+.tabela { width: 100%; border-collapse: collapse; }
+.tabela th, .tabela td { padding: 14px 18px; border-bottom: 1px solid var(--borda); text-align: left; font-size: 14px; }
+.tabela th { background: #f8fafc; color: var(--texto-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.tabela tbody tr:last-child td { border-bottom: none; }
+.tabela tbody tr:hover { background: #f8fafc; }
+.tabela .protocolo { font-weight: 600; font-family: Consolas, "Courier New", monospace; }
+.tabela .data { color: var(--texto-suave); white-space: nowrap; }
+.tabela td:last-child { text-align: right; }
+
+.dados { width: 100%; border-collapse: collapse; }
+.dados th { text-align: left; width: 170px; padding: 10px 0; vertical-align: top; color: var(--texto-suave); font-weight: 500; font-size: 14px; }
+.dados td { padding: 10px 0; }
+.dados tr + tr th, .dados tr + tr td { border-top: 1px solid var(--borda); }
+
+.foto { display: block; max-width: 100%; margin-top: 18px; border-radius: 10px; border: 1px solid var(--borda); }
+.mapa { width: 100%; height: 240px; border: 0; border-radius: 10px; display: block; margin-bottom: 10px; }
+
+/* ---------- historico (linha do tempo) ---------- */
+.historico { list-style: none; margin: 0; padding: 0; }
+.historico li { position: relative; padding: 0 0 18px 26px; border-left: 2px solid var(--borda); margin-left: 6px; }
+.historico li:last-child { padding-bottom: 0; border-left-color: transparent; }
+.historico li::before {
+    content: "";
+    position: absolute;
+    left: -7px;
+    top: 4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--azul);
+    box-shadow: 0 0 0 3px var(--azul-claro);
+}
+.historico .quando { display: block; font-size: 13px; color: var(--texto-suave); }
+.historico small { color: var(--texto-suave); }
+
+/* ---------- status ---------- */
+.status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.status-RECEBIDO { background: #f1f5f9; color: #475569; }
+.status-EM_ANALISE { background: #dbeafe; color: #1d4ed8; }
+.status-ENCAMINHADO { background: #ede9fe; color: #6d28d9; }
+.status-EM_ATENDIMENTO { background: #fef3c7; color: #b45309; }
+.status-RESOLVIDO { background: #dcfce7; color: #15803d; }
+.status-ENCERRADO { background: #e2e8f0; color: #1e293b; }
+
+.voltar { display: inline-block; margin-top: 4px; font-weight: 600; }
+
+/* ---------- telas de erro ---------- */
+.erro-pagina {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding-top: 72px;
+    padding-bottom: 72px;
+}
+.erro-codigo {
+    font-size: 110px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -.04em;
+    color: var(--azul);
+    margin-bottom: 18px;
+}
+.erro-icone {
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: #fee2e2;
+    color: var(--vermelho);
+    margin-bottom: 22px;
+}
+.erro-pagina h1 { font-size: 28px; }
+.erro-pagina p { color: var(--texto-suave); max-width: 460px; margin: 4px 0 0; }
+.erro-acoes { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.erro-status { font-size: 13px; min-height: 20px; margin-top: 14px !important; }
+.erro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: var(--fundo);
+}
+
+/* ---------- celular ---------- */
+@media (max-width: 860px) {
+    .grade, .auth { grid-template-columns: 1fr; }
+    .auth { gap: 28px; padding-top: 32px; }
+    .auth-info h1 { font-size: 28px; }
+}
+
+@media (max-width: 600px) {
+    .container { padding: 20px 16px; }
+    .linha { flex-direction: column; align-items: stretch; }
+    .resumo { gap: 10px; }
+    .resumo-item { padding: 12px 14px; }
+    .resumo-item strong { font-size: 22px; }
+    .usuario-nome { display: none; }
+    .tabela th:nth-child(2), .tabela td:nth-child(2),
+    .tabela th:nth-child(3), .tabela td:nth-child(3),
+    .tabela th:nth-child(4), .tabela td:nth-child(4) { display: none; }
+    .tabela th, .tabela td { padding: 12px; }
+    .erro-codigo { font-size: 80px; }
+    .rodape-conteudo { justify-content: center; text-align: center; }
+}
+
+:root, :root[data-theme=dark] { color-scheme: light; }
+[hidden] { display: none !important; }
+body:not(.papel-func) .so-func, body.papel-func .so-cid { display: none !important; }
+body.anon .so-logado, body:not(.anon) .so-anon { display: none !important; }
+.demo {
+    position: fixed; right: 16px; bottom: 16px; z-index: 50;
+    background: var(--branco); border: 1px solid var(--borda); border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(15,23,42,.18); font-size: 13px; width: 250px;
+}
+.demo summary { cursor: pointer; padding: 10px 14px; font-weight: 600; list-style: none; }
+.demo summary::-webkit-details-marker { display: none; }
+.demo summary::after { content: "+"; float: right; color: var(--texto-suave); }
+.demo[open] summary::after { content: "–"; }
+.demo-corpo { padding: 0 14px 14px; }
+.demo-corpo p { margin: 0 0 8px; color: var(--texto-suave); }
+.demo-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.demo-botoes a, .demo-botoes button {
+    display: block; text-align: center; padding: 7px 6px; border: 1px solid var(--borda); border-radius: 7px;
+    background: #f8fafc; color: var(--texto); font: inherit; cursor: pointer;
+}
+.demo-botoes a:hover, .demo-botoes button:hover { background: var(--azul-claro); text-decoration: none; }
+.demo-botoes .largo { grid-column: 1 / -1; }
+.mapa { background: #e2e8f0 repeating-linear-gradient(45deg, #e2e8f0 0 12px, #eef2f6 12px 24px); display: grid; place-items: center; color: var(--texto-suave); font-size: 13px; }
+</style>
+</head>
+<body class="anon">
+
+<header class="topo">
+    <div class="container topo-conteudo">
+        <a href="#lista" class="logo">
+            <span class="logo-icone">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+            </span>
+            Ocorrências Urbanas
+        </a>
+        <nav class="menu so-logado">
+            <a href="#lista">Ocorrências</a>
+            <a href="#nova" class="so-cid">Nova ocorrência</a>
+            <span class="usuario">
+                <span class="avatar" id="avatar">C</span>
+                <span class="usuario-nome" id="nome-usuario">Cidadão Teste</span>
+            </span>
+            <a href="#sair" class="sair">Sair</a>
+        </nav>
+        <nav class="menu so-anon">
+            <a href="#login">Entrar</a>
+            <a href="#cadastro" class="botao botao-claro">Criar conta</a>
+        </nav>
+    </div>
+</header>
+<main data-tela="login" hidden class="container auth">
+    <section class="auth-info">
+        <h1>Ajude a cuidar da sua cidade</h1>
+        <p>Registre buracos, falta de iluminação, alagamentos e outros problemas do seu bairro e acompanhe tudo até a solução.</p>
+        <ul class="passos">
+            <li><span class="numero">1</span><div><strong>Registre</strong><span>Descreva o problema, marque o local e envie uma foto.</span></div></li>
+            <li><span class="numero">2</span><div><strong>Acompanhe</strong><span>Receba um protocolo e veja cada mudança de status.</span></div></li>
+            <li><span class="numero">3</span><div><strong>Resolvido</strong><span>O setor responsável da prefeitura cuida do atendimento.</span></div></li>
+        </ul>
+    </section>
+
+    <section class="caixa auth-cartao">
+        <h2>Entrar</h2>
+        <p class="subtitulo">Acesse sua conta para continuar.</p>
+        
+
+        <form data-acao="login">
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" placeholder="voce@email.com" required>
+
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" placeholder="Sua senha" required>
+
+            <button type="submit" class="botao botao-bloco">Entrar</button>
+        </form>
+
+        <p class="auth-rodape">Não tem conta? <a href="#cadastro">Cadastre-se</a></p>
+
+        <div class="contas-teste">
+            Contas de teste (senha <strong>123456</strong>):<br>
+            cidadao@teste.com · funcionario@teste.com
+        </div>
+    </section>
+</main>
+<main data-tela="cadastro" hidden class="container auth">
+    <section class="auth-info">
+        <h1>Crie sua conta</h1>
+        <p>Com uma conta você registra ocorrências, confirma problemas já relatados por outros moradores e acompanha o andamento de cada uma.</p>
+        <ul class="passos">
+            <li><span class="numero">1</span><div><strong>Rápido</strong><span>Só nome, e-mail e senha.</span></div></li>
+            <li><span class="numero">2</span><div><strong>Seguro</strong><span>Sua senha é guardada criptografada.</span></div></li>
+        </ul>
+    </section>
+
+    <section class="caixa auth-cartao">
+        <h2>Criar conta</h2>
+        <p class="subtitulo">Preencha os dados abaixo.</p>
+
+        <form data-acao="cadastro" novalidate>
+            <label for="nome">Nome</label>
+            <input type="text" id="nome" placeholder="Seu nome completo">
+            <span class="msg-erro"></span>
+
+            <label for="email">E-mail</label>
+            <input type="email" id="email" placeholder="voce@email.com">
+            <span class="msg-erro"></span>
+
+            <div class="linha">
+                <div>
+                    <label for="senha">Senha</label>
+                    <input type="password" id="senha">
+                    <span class="msg-erro"></span>
+                </div>
+                <div>
+                    <label for="confirmacaoSenha">Confirmar senha</label>
+                    <input type="password" id="confirmacaoSenha">
+                    <span class="msg-erro"></span>
+                </div>
+            </div>
+            
+
+            <button type="submit" class="botao botao-bloco">Cadastrar</button>
+        </form>
+
+        <p class="auth-rodape">Já tem conta? <a href="#login">Entrar</a></p>
+    </section>
+</main>
+<main data-tela="lista" hidden class="container">
+    <div class="titulo-linha">
+        <div>
+            <h1><span class="so-cid">Minhas ocorrências</span><span class="so-func">Todas as ocorrências</span></h1>
+            <p class="subtitulo" style="margin:0"
+              ><span class="so-cid">Acompanhe o andamento dos problemas que você registrou.</span><span class="so-func">Acompanhe e atualize o status das ocorrências registradas pelos cidadãos.</span></p>
+        </div>
+        <a href="#nova" class="botao so-cid">+ Nova ocorrência</a>
+    </div>
+
+    
+
+    <div class="resumo">
+        <div class="resumo-item">
+            <span>Total</span>
+            <strong>4</strong>
+        </div>
+        <div class="resumo-item aberto">
+            <span>Em aberto</span>
+            <strong>3</strong>
+        </div>
+        <div class="resumo-item resolvido">
+            <span>Resolvidas</span>
+            <strong>1</strong>
+        </div>
+    </div>
+
+    
+
+    <div class="caixa tabela-caixa">
+        <table class="tabela">
+            <thead>
+            <tr>
+                <th>Protocolo</th>
+                <th>Categoria</th>
+                <th>Descrição</th>
+                <th>Data</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td class="protocolo">OC202600004</td>
+                <td>Iluminação</td>
+                <td>Poste apagado em frente ao número 120</td>
+                <td class="data">26/11/2026 19:42</td>
+                <td><span class="status status-RECEBIDO">Recebido</span></td>
+                <td><a href="#detalhe" class="botao botao-contorno botao-pequeno">Ver</a></td>
+            </tr><tr>
+                <td class="protocolo">OC202600003</td>
+                <td>Buracos</td>
+                <td>Buraco grande na faixa da direita perto do semá...</td>
+                <td class="data">24/11/2026 08:15</td>
+                <td><span class="status status-EM_ATENDIMENTO">Em atendimento</span></td>
+                <td><a href="#detalhe" class="botao botao-contorno botao-pequeno">Ver</a></td>
+            </tr><tr>
+                <td class="protocolo">OC202600002</td>
+                <td>Alagamentos</td>
+                <td>Rua alaga sempre que chove, bueiro entupido</td>
+                <td class="data">19/11/2026 17:03</td>
+                <td><span class="status status-EM_ANALISE">Em análise</span></td>
+                <td><a href="#detalhe" class="botao botao-contorno botao-pequeno">Ver</a></td>
+            </tr><tr>
+                <td class="protocolo">OC202600001</td>
+                <td>Resíduos</td>
+                <td>Entulho descartado na calçada da praça</td>
+                <td class="data">10/11/2026 10:30</td>
+                <td><span class="status status-RESOLVIDO">Resolvido</span></td>
+                <td><a href="#detalhe" class="botao botao-contorno botao-pequeno">Ver</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+<main data-tela="nova" hidden class="container">
+    <h1>Registrar ocorrência</h1>
+    <p class="subtitulo">Conte o que está acontecendo e onde. A ocorrência vai direto para o setor responsável.</p>
+
+    <div class="grade">
+        <div class="caixa">
+            <form data-acao="ocorrencia" novalidate>
+                <label for="categoria">Categoria</label>
+                <select id="categoria">
+                    <option value="">Selecione...</option>
+                    <option>Iluminação</option><option>Buracos</option><option>Acessibilidade</option><option>Resíduos</option><option>Alagamentos</option>
+                </select>
+                <span class="msg-erro"></span>
+
+                <label for="descricao">Descrição do problema</label>
+                <textarea id="descricao" rows="4"
+                          placeholder="Ex: Poste apagado em frente ao número 120"></textarea>
+                <span class="msg-erro"></span>
+
+                <div class="linha">
+                    <div>
+                        <label for="latitude">Latitude</label>
+                        <input type="number" step="any" id="latitude">
+                        <span class="msg-erro"></span>
+                    </div>
+                    <div>
+                        <label for="longitude">Longitude</label>
+                        <input type="number" step="any" id="longitude">
+                        <span class="msg-erro"></span>
+                    </div>
+                </div>
+                <button type="button" class="botao botao-contorno" onclick="pegarLocalizacao()" style="margin-top:12px">Usar minha localização</button>
+
+                <label for="foto">Foto (opcional)</label>
+                <input type="file" id="foto" name="foto" accept="image/*">
+                <p class="dica">Imagens de até 5 MB.</p>
+
+                <button type="submit" class="botao botao-bloco">Enviar ocorrência</button>
+            </form>
+        </div>
+
+        <aside class="caixa">
+            <h2>Dicas para um bom registro</h2>
+            <ul class="passos">
+                <li><span class="numero">1</span><div><strong>Seja específico</strong><span>Informe ponto de referência, número ou esquina.</span></div></li>
+                <li><span class="numero">2</span><div><strong>Marque o local</strong><span>Use o botão de localização estando perto do problema.</span></div></li>
+                <li><span class="numero">3</span><div><strong>Envie uma foto</strong><span>Ajuda a equipe a entender a gravidade.</span></div></li>
+            </ul>
+        </aside>
+    </div>
+</main>
+<main data-tela="parecidas" hidden class="container">
+    <h1>Já existem ocorrências parecidas perto desse local</h1>
+    <p class="subtitulo">Se uma delas for o mesmo problema, confirme ela em vez de criar outra. Isso ajuda a prefeitura a priorizar.</p>
+
+    <div class="grade-cartoes">
+        <div class="cartao">
+            <div class="cartao-topo">
+                <strong>OC202600002</strong>
+                <span class="status status-EM_ANALISE">Em análise</span>
+            </div>
+            <p>Rua alaga sempre que chove, bueiro entupido na esquina.</p>
+            <small>Registrada em 19/11/2026 · 2 confirmação(ões)</small>
+            <form data-acao="confirmar">
+                <button type="submit" class="botao botao-bloco">É o mesmo problema, confirmar</button>
+            </form>
+        </div><div class="cartao">
+            <div class="cartao-topo">
+                <strong>OC202600005</strong>
+                <span class="status status-RECEBIDO">Recebido</span>
+            </div>
+            <p>Água acumulada na frente da escola depois da chuva.</p>
+            <small>Registrada em 25/11/2026 · 0 confirmação(ões)</small>
+            <form data-acao="confirmar">
+                <button type="submit" class="botao botao-bloco">É o mesmo problema, confirmar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="caixa">
+        <h2>Não é nenhuma dessas?</h2>
+        <form data-acao="ocorrencia">
+            <input type="hidden">
+            <input type="hidden">
+            <input type="hidden">
+            <input type="hidden">
+            <input type="hidden" name="ignorarSimilares" value="true">
+
+            <label for="foto">Anexe a foto novamente (opcional)</label>
+            <input type="file" id="foto" name="foto" accept="image/*">
+
+            <button type="submit" class="botao botao-secundario">Registrar como nova ocorrência</button>
+        </form>
+    </div>
+</main>
+<main data-tela="detalhe" hidden class="container">
+    <a href="#lista" class="voltar">&larr; Voltar para a lista</a>
+
+    <div class="titulo-linha" style="margin-top:14px">
+        <div>
+            <h1>Protocolo OC202600003</h1>
+            <p class="subtitulo" style="margin:0">Buracos · registrada em 24/11/2026</p>
+        </div>
+        <span id="status-atual" class="status status-EM_ATENDIMENTO">Em atendimento</span>
+    </div>
+
+    
+
+    <p class="alerta sucesso" id="flash" hidden></p><div class="grade">
+        <div>
+            <div class="caixa">
+                <h2>Detalhes</h2>
+                <table class="dados">
+                    <tr><th>Descrição</th><td>Buraco grande na faixa da direita perto do semáforo, carros desviando para a outra faixa.</td></tr>
+                    <tr><th>Categoria</th><td>Buracos</td></tr>
+                    <tr><th>Data</th><td>24/11/2026 08:15</td></tr>
+                    <tr><th>Setor responsável</th><td>Secretaria de Obras</td></tr>
+                    <tr><th>Registrada por</th><td>Cidadão Teste</td></tr>
+                    <tr><th>Confirmações</th><td>3 morador(es) relataram o mesmo problema</td></tr>
+                </table>
+                
+            </div>
+
+            <div class="caixa">
+                <h2>Histórico</h2>
+                <ul class="historico" id="historico">
+                    <li><span class="quando">24/11/2026 08:15</span> <span>Ocorrência registrada como</span> <strong>Recebido</strong> <small>por Cidadão Teste</small></li><li><span class="quando">24/11/2026 14:02</span> <span>Recebido →</span> <strong>Em análise</strong> <small>por Funcionário Teste</small></li><li><span class="quando">25/11/2026 09:30</span> <span>Em análise →</span> <strong>Encaminhado</strong> <small>por Funcionário Teste</small></li><li><span class="quando">26/11/2026 11:10</span> <span>Encaminhado →</span> <strong>Em atendimento</strong> <small>por Funcionário Teste</small></li>
+                </ul>
+            </div>
+        </div>
+
+        <div>
+            <div class="caixa so-func">
+                <h2>Alterar status</h2>
+                <form data-acao="status">
+                    <select name="status">
+                        <option>Recebido</option><option>Em análise</option><option>Encaminhado</option><option selected>Em atendimento</option><option>Resolvido</option><option>Encerrado</option>
+                    </select>
+                    <button type="submit" class="botao botao-bloco">Salvar status</button>
+                </form>
+            </div>
+
+            <div class="caixa">
+                <h2>Localização</h2>
+                <div class="mapa"></div>
+                <span class="dica">-23.522815, -46.188210</span> ·
+                <a target="_blank">Abrir no Google Maps</a>
+            </div>
+        </div>
+    </div>
+</main>
+<main data-tela="erro-404" hidden class="container erro-pagina">
+    <div class="erro-codigo">404</div>
+    <h1>Página não encontrada.</h1>
+    <p>O endereço que você tentou abrir não existe ou a ocorrência foi removida. Confira o link ou volte para o início.</p>
+    <div class="erro-acoes">
+        <a href="#lista" class="botao">Ir para o início</a>
+        <a href="javascript:history.back()" class="botao botao-contorno">Voltar</a>
+    </div>
+</main>
+<main data-tela="erro-403" hidden class="container erro-pagina">
+    <div class="erro-codigo">403</div>
+    <h1>Acesso não autorizado.</h1>
+    <p>Seu usuário não tem permissão para acessar esta página. Se acha que isso é um engano, fale com o administrador.</p>
+    <div class="erro-acoes">
+        <a href="#lista" class="botao">Ir para o início</a>
+        <a href="javascript:history.back()" class="botao botao-contorno">Voltar</a>
+    </div>
+</main>
+<main data-tela="erro-500" hidden class="container erro-pagina">
+    <div class="erro-codigo">500</div>
+    <h1>Erro interno do servidor.</h1>
+    <p>Algo deu errado do nosso lado. Tente novamente em alguns instantes.</p>
+    <div class="erro-acoes">
+        <a href="#lista" class="botao">Ir para o início</a>
+        <a href="javascript:history.back()" class="botao botao-contorno">Voltar</a>
+    </div>
+</main>
+<main data-tela="erro-503" hidden class="container erro-pagina">
+    <div class="erro-codigo">503</div>
+    <h1>Serviço temporariamente indisponível.</h1>
+    <p>O sistema está em manutenção ou sobrecarregado no momento. Tente novamente daqui a pouco.</p>
+    <div class="erro-acoes">
+        <a href="#lista" class="botao">Ir para o início</a>
+        <a href="javascript:history.back()" class="botao botao-contorno">Voltar</a>
+    </div>
+</main>
+
+<footer class="rodape">
+    <div class="container rodape-conteudo">
+        <span><strong>Ocorrências Urbanas</strong> · Registre e acompanhe problemas da sua cidade</span>
+        <span>Projeto Integrador - ADS 3º semestre</span>
+    </div>
+</footer>
+
+<details class="demo" open>
+    <summary>Demonstração</summary>
+    <div class="demo-corpo">
+        <p>Protótipo navegável com dados de exemplo. Entre com cidadao@teste.com ou funcionario@teste.com.</p>
+        <div class="demo-botoes">
+            <a href="#erro-404">404</a>
+            <a href="#erro-403">403</a>
+            <a href="#erro-500">500</a>
+            <a href="#erro-503">503</a>
+            <button type="button" class="largo" id="demo-conexao">Erro de conexão</button>
+        </div>
+    </div>
+</details>
+
+<script>
+{
+    const estado = { papel: null, flash: null };
+    const protegidas = ["lista", "nova", "parecidas", "detalhe"];
+    const titulos = {
+        login: "Login", cadastro: "Criar conta", lista: "Ocorrências", nova: "Nova ocorrência",
+        parecidas: "Ocorrências parecidas", detalhe: "Ocorrência", "erro-404": "Página não encontrada",
+        "erro-403": "Acesso não autorizado", "erro-500": "Erro interno", "erro-503": "Serviço indisponível"
+    };
+
+    function ir(tela) {
+        if (location.hash === "#" + tela) mostrar(); else location.hash = tela;
+    }
+
+    function mostrar() {
+        let tela = location.hash.slice(1) || "login";
+        if (tela === "sair") { estado.papel = null; ir("login"); return; }
+        if (!titulos[tela]) tela = "erro-404";
+        if (protegidas.includes(tela) && !estado.papel) { ir("login"); return; }
+        if (tela === "nova" && estado.papel === "func") tela = "erro-403";
+        if ((tela === "login" || tela === "cadastro") && estado.papel) { ir("lista"); return; }
+
+        document.body.classList.toggle("anon", !estado.papel);
+        document.body.classList.toggle("papel-func", estado.papel === "func");
+        document.querySelectorAll("main[data-tela]").forEach(m => m.hidden = m.dataset.tela !== tela);
+        document.querySelectorAll(".menu a").forEach(a => a.classList.toggle("ativo", a.getAttribute("href") === "#" + tela));
+        document.title = titulos[tela] + " - Ocorrências Urbanas";
+
+        const tela_el = document.querySelector('main[data-tela="' + tela + '"]');
+        tela_el.querySelectorAll(".alerta.dinamico").forEach(a => a.remove());
+        if (estado.flash) {
+            const p = document.createElement("p");
+            p.className = "alerta dinamico " + estado.flash.tipo;
+            p.textContent = estado.flash.texto;
+            const alvo = tela_el.querySelector("form") && tela !== "detalhe" ? tela_el.querySelector("form") : tela_el.querySelector(".grade");
+            alvo.parentNode.insertBefore(p, alvo);
+            estado.flash = null;
+        }
+        window.scrollTo(0, 0);
+    }
+
+    function mostrarErroConexao() {
+        if (document.getElementById("erro-conexao")) return;
+        const tela = document.createElement("div");
+        tela.id = "erro-conexao";
+        tela.className = "erro-overlay";
+        tela.innerHTML =
+            '<div class="erro-pagina">' +
+            '  <div class="erro-icone">' +
+            '    <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+            '      <line x1="2" y1="2" x2="22" y2="22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/>' +
+            '      <path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" y1="20" x2="12.01" y2="20"/>' +
+            '    </svg>' +
+            '  </div>' +
+            '  <h1>Erro de conexão com o servidor.</h1>' +
+            '  <p>Não conseguimos falar com o servidor. Verifique sua internet ou tente novamente em alguns instantes.</p>' +
+            '  <div class="erro-acoes">' +
+            '    <button type="button" class="botao" id="erro-conexao-tentar">Tentar novamente</button>' +
+            '  </div>' +
+            '  <p class="erro-status" id="erro-conexao-status"></p>' +
+            '</div>';
+        document.body.appendChild(tela);
+        document.getElementById("erro-conexao-tentar").addEventListener("click", () => {
+            const status = document.getElementById("erro-conexao-status");
+            status.textContent = "Testando conexão...";
+            setTimeout(() => tela.remove(), 700);
+        });
+    }
+
+    const statusClasse = {
+        "Recebido": "RECEBIDO", "Em análise": "EM_ANALISE", "Encaminhado": "ENCAMINHADO",
+        "Em atendimento": "EM_ATENDIMENTO", "Resolvido": "RESOLVIDO", "Encerrado": "ENCERRADO"
+    };
+
+    function agora() {
+        const d = new Date(), z = n => String(n).padStart(2, "0");
+        return z(d.getDate()) + "/" + z(d.getMonth() + 1) + "/" + d.getFullYear() + " " + z(d.getHours()) + ":" + z(d.getMinutes());
+    }
+
+    document.addEventListener("submit", e => {
+        e.preventDefault();
+        const form = e.target;
+        const acao = form.dataset.acao;
+        if (acao === "login") {
+            const email = form.querySelector("#email").value.trim().toLowerCase();
+            const senha = form.querySelector("#senha").value;
+            if (!email || !senha) {
+                estado.flash = { tipo: "erro", texto: "E-mail ou senha inválidos" };
+                mostrar();
+                return;
+            }
+            estado.papel = email.startsWith("funcionario") ? "func" : "cid";
+            const nome = estado.papel === "func" ? "Funcionário Teste" : "Cidadão Teste";
+            document.getElementById("nome-usuario").textContent = nome;
+            document.getElementById("avatar").textContent = nome.charAt(0);
+            form.reset();
+            ir("lista");
+        } else if (acao === "cadastro") {
+            estado.flash = { tipo: "sucesso", texto: "Conta criada com sucesso! Faça seu login." };
+            form.reset();
+            ir("login");
+        } else if (acao === "ocorrencia") {
+            if (form.closest('[data-tela="parecidas"]')) {
+                estado.flash = { tipo: "sucesso", texto: "Ocorrência registrada." };
+                ir("detalhe");
+            } else {
+                ir("parecidas");
+            }
+        } else if (acao === "confirmar") {
+            estado.flash = { tipo: "sucesso", texto: "Obrigado! Sua confirmação foi registrada nesta ocorrência." };
+            ir("detalhe");
+        } else if (acao === "status") {
+            const novo = form.querySelector("select").value;
+            const badge = document.getElementById("status-atual");
+            const anterior = badge.textContent;
+            if (novo !== anterior) {
+                badge.textContent = novo;
+                badge.className = "status status-" + statusClasse[novo];
+                const li = document.createElement("li");
+                li.innerHTML = '<span class="quando"></span> <span></span> <strong></strong> <small>por Funcionário Teste</small>';
+                li.children[0].textContent = agora();
+                li.children[1].textContent = anterior + " →";
+                li.children[2].textContent = novo;
+                document.getElementById("historico").appendChild(li);
+            }
+            estado.flash = { tipo: "sucesso", texto: "Status atualizado." };
+            mostrar();
+        }
+    });
+
+    window.pegarLocalizacao = () => {
+        document.getElementById("latitude").value = "-23.522815";
+        document.getElementById("longitude").value = "-46.188210";
+    };
+    document.querySelectorAll('[onclick="pegarLocalizacao()"]').forEach(b => {
+        b.removeAttribute("onclick");
+        b.addEventListener("click", window.pegarLocalizacao);
+    });
+    document.querySelectorAll('a[href="javascript:history.back()"]').forEach(a => {
+        a.href = "#";
+        a.addEventListener("click", e => { e.preventDefault(); history.back(); });
+    });
+    document.querySelectorAll(".mapa").forEach(m => m.textContent = "Mapa do OpenStreetMap aparece aqui no site rodando");
+    document.getElementById("demo-conexao").addEventListener("click", mostrarErroConexao);
+    if (window.innerWidth < 700) document.querySelector(".demo").open = false;
+
+    window.addEventListener("hashchange", mostrar);
+    mostrar();
+}
+</script>
+</body>
+</html>
